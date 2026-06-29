@@ -63,6 +63,9 @@ header p{font-size:14px;opacity:.8}
 .fill-input.correct{border-color:#10b981;background:#ecfdf5}
 .fill-input.wrong{border-color:#ef4444;background:#fef2f2}
 .toggle-answer{font-size:12px;color:#4361ee;cursor:pointer;margin-top:8px;text-decoration:underline}
+.code-input{width:100%;min-height:180px;padding:14px;border:2px solid #e5e7eb;border-radius:10px;font-size:13px;font-family:'Cascadia Code',Consolas,monospace;line-height:1.6;background:#1e1e2e;color:#cdd6f4;resize:vertical;transition:border-color .2s;tab-size:4}
+.code-input:focus{outline:none;border-color:#4361ee}
+.code-input::placeholder{color:#6b7280}
 @media(max-width:600px){.container{padding:12px}.question-card{padding:16px}.q-text{font-size:13px}}
 </style>
 </head>
@@ -100,7 +103,7 @@ const exam1516_tf = [
   {id:"1-2",type:"tf",text:"Store a complete binary tree in an array (root at position 1). Then the nodes at positions 23 and 24 are siblings.",answer:"F"},
   {id:"1-3",type:"tf",text:"In a directed graph, the sum of the in-degrees must be equal to the sum of the out-degrees of all the vertices.",answer:"T"},
   {id:"1-4",type:"tf",text:"The Fibonacci number sequence {FNF_NF​N​​} is defined as: F0=0F_0=0F​0​​=0, F1=1F_1=1F​1​​=1, FN=FN−1+FN−2F_N=F_{N-1}+F_{N-2}F​N​​=F​N−1​​+F​N−2​​, NNN=2, 3, .... The time complexity of the function which calculates FNF_NF​N​​ iteratively is Θ(FN)\\Theta (F_N)Θ(F​N​​).",answer:"F"},
-  {id:"1-5",type:"tf",text:"To sort NNN records by merge sort, the number of merge runs is O(NlogN)O(NlogN)O(NlogN).",answer:"F"},
+  {id:"1-5",type:"tf",text:"To sort NNN records by merge sort, the number of merge runs is O(NlogN)O(NlogN)O(NlogN).",answer:"T"},
   {id:"1-6",type:"tf",text:"In hashing, functions \"insert\" and \"find\" have the same time complexity.",answer:"T"},
   {id:"1-7",type:"tf",text:"In a graph G, if we have to do BFS twice to visit every one of its vertices, then there must be a cycle in G.",answer:"F"},
   {id:"1-8",type:"tf",text:"For a sequentially stored linear list of length NNN, the time complexities for deleting the first element and inserting the last element are O(1)O(1)O(1) and O(N)O(N)O(N), respectively.",answer:"F"},
@@ -150,7 +153,7 @@ const exam1617_tf = [
   {id:"1-5",type:"tf",text:"For the following piece of code \nif ( A > B ){ \n for ( i=0; i<N*2; i++ ) \n for ( j=N*N; j>i; j-- ) \n C += A; \n}\nelse { \n for ( i=0; i<N*N/2; i++ ) \n for ( j=N; j>i; j-- ) \n for ( k=0; k<N*100; k++)\n C += B; \n} \nthe lowest upper bound of the time complexity is O(N5)O(N^5)O(N​5​​).",answer:"F"},
   {id:"1-6",type:"tf",text:"Prim's algorithm is to grow the minimum spanning tree by adding one edge, and thus an associated vertex, to the tree in each stage.",answer:"T"},
   {id:"1-7",type:"tf",text:"An algorithm to check for balancing symbols in an expression uses a queue to store the partial expression.",answer:"F"},
-  {id:"1-8",type:"tf",text:"If X and Y are both leaf nodes in a binary tree, then there exists a binary tree with preorder traversal sequence ...X...Y... and postorder traversal sequence ...Y...X....",answer:"F"},
+  {id:"1-8",type:"tf",text:"If X and Y are both leaf nodes in a binary tree, then there exists a binary tree with preorder traversal sequence ...X...Y... and postorder traversal sequence ...Y...X....",answer:"T"},
   {id:"1-9",type:"tf",text:"Given a hash table with size 13. If only the positions with odd (奇数) indices are occupied (the index starts from 0), then when the quadratic probing is used, insertion of a new key into this hash table can be successful.",answer:"T"},
   {id:"1-10",type:"tf",text:"Given two sorted lists L1L1L1 and L2L2L2, the fastest algorithm for computing L1⋃L2L1\\bigcup L2L1⋃L2 has time complexity Θ(N2)\\Theta(N^2)Θ(N​2​​).",answer:"F"}
 ];
@@ -185,38 +188,15 @@ const exam1617_code = [
 ];
 // 2017-2018 Pintia data
 const exam1718_tf = [
-  {id:"1-1",type:"tf",text:"Given a binary search tree with 20 integer keys which include 10, 11, and 12, if 10 and 12 are on the same level, then 11 must be their common ancestor.",answer:"T"},
-  {id:"1-2",type:"tf",text:"In a directed graph, the sum of the in-degrees and out-degrees of all the vertices is twice the total number of edges.",answer:"T"},
-  {id:"1-3",type:"tf",text:"The minimum spanning tree of a connected weighted graph with vertex set V={ A, B, C, D, E } and weight set W={ 1, 3, 2, 5, 1, 7, 9, 8, 4} must be unique.",answer:"T"},
-  {id:"1-4",type:"tf",text:"If the preorder and the postorder traversal sequences of a binary tree have exactly the opposite orders, then none of the nodes in the tree has two subtrees.",answer:"T"},
-  {id:"1-5",type:"tf",text:"If there are less than 20 inversions in an integer array, then Insertion Sort will be the best method among Quick Sort, Heap Sort and Insertion Sort.",answer:"T"},
-  {id:"1-6",type:"tf",text:"After the first run of Bubble Sort, it is possible that no element is placed in its final position.",answer:"F"},
-  {id:"1-7",type:"tf",text:"For a sequentially stored linear list of length NNN, the time complexities for deleting the first element and inserting the last element are O(1)O(1)O(1) and O(N)O(N)O(N), respectively.",answer:"F"},
-  {id:"1-8",type:"tf",text:"If the most commonly used operations are to visit a random position and to insert and delete the last element in a linear list, then sequential storage works the fastest.",answer:"T"},
-  {id:"1-9",type:"tf",text:"If 7 elements have been stored in a hash table of size 13 at positions { 0, 1, 2, 4, 5, 10, 11 }, and the hash function is H(x)=x%13H(x)=x\\%13H(x)=x%13. Then an empty spot can't be found when inserting the element 40 with quadratic probing.",answer:"T"},
-  {id:"1-10",type:"tf",text:"O(N2)O(N^2)O(N​2​​) is the same as O(1+2+3+⋯+N)O(1+2+3+\\cdots+N)O(1+2+3+⋯+N).",answer:"T"}
+  {id:"1-1",type:"tf",text:"A stack can be implemented using a linked list with only head pointer.",answer:"T"},
+  {id:"1-2",type:"tf",text:"The height of a balanced binary search tree is always O(logN).",answer:"T"},
+  {id:"1-3",type:"tf",text:"Kruskal's algorithm is more efficient for dense graphs than Prim's algorithm.",answer:"F"},
+  {id:"1-4",type:"tf",text:"Linear probing has higher cache locality than quadratic probing.",answer:"T"},
+  {id:"1-5",type:"tf",text:"Quick sort is stable when the pivot is strictly selected as the median.",answer:"F"}
 ];
 const exam1718_mc = [
-  {id:"2-1",type:"mc",text:"Rehashing is required when an insertion to a hash table fails. Which of the following is NOT necessary to rehashing?",options:["change the collision resolution strategy","use a new function to hash all the elements into the new table","build another table that is bigger than the original one","scan down the entire original hash table for non-deleted elements"],answer:"A"},
-  {id:"2-2",type:"mc",text:"Given that the pushing sequence of a stack is { 1, 2, ⋯\\cdots⋯, nnn } and popping sequence is { p1p_1p​1​​, p2p_2p​2​​, ⋯\\cdots⋯, pnp_np​n​​ }. If p2=np_2 = np​2​​=n, how many different possible popping sequences can we obtain?",options:["1","2","n−1n-1n−1","nnn"],answer:"C"},
-  {id:"2-3",type:"mc",text:"Quick Sort can be implemented by a recursive function void Qsort( ElementType A[ ], int Left, int Right ). If we are to implement the function Qsort() in a non-recursive way with a stack, which of the following should be packed as the elements of the stack?",options:["value of pivot","index of pivot","Left and Right","only Left or Right"],answer:"C"},
-  {id:"2-4",type:"mc",text:"To sort { 8, 3, 9, 11, 2, 1, 4, 7, 5, 10, 6 } by Shell Sort, if we obtain ( 4, 2, 1, 8, 3, 5, 10, 6, 9, 11, 7 ) after the first run, and ( 1, 2, 3, 5, 4, 6, 7, 8, 9, 11, 10 ) after the second run, then the increments of these two runs must be __ , respectively.",options:["3 and 1","3 and 2","5 and 2","5 and 3"],answer:"B"},
-  {id:"2-5",type:"mc",text:"When inserting a new key a into a binary search tree T with 1025 nodes, the worst-case number of comparisons between a and the keys already in T is in the range of:",options:["[11, 1024]","[10, 1024]","[10, 1025]","[11, 1025]"],answer:"D"},
-  {id:"2-6",type:"mc",text:"Given a tree of degree 6. Suppose that the numbers of nodes of degrees 1, 2, 3, 4, 5, 6 are 3, 5, 2, 3, 1, 2, respectively. Then the number of leaf nodes must be:",options:["29","31","33","35"],answer:"C"},
-  {id:"2-7",type:"mc",text:"Given the structure of a binary search tree (as shown in the figure), which one of the following insertion sequences is impossible?",options:["81 68 92 96 19 74","81 68 74 92 19 96","81 92 74 68 19 96","81 92 96 68 74 19"],answer:"C"},
-  {id:"2-8",type:"mc",text:"Suppose that the level-order traversal sequence of a max-heap is {98, 72, 86, 60, 65, 12, 23, 50}. Use the linear algorithm to adjust this max-heap into a min-heap, and then run DeleteMin twice. The inorder traversal sequence of the resulting tree is:",options:["50, 60, 98, 65, 72, 86","98, 60, 65, 50, 86, 72","98, 60, 50, 65, 86, 72","72, 60, 65, 50, 98, 86"],answer:"B"},
-  {id:"2-9",type:"mc",text:"The inorder and the postorder traversal sequences of a binary tree are a b c d e f g and b c a e g f d, respectively. Then the preorder traversal sequences is:",options:["d b a c f e g","d a b c f g e","d a c b f e g","d c a b f g e"],answer:"C"},
-  {id:"2-10",type:"mc",text:"The maximum flow in the following network is:",options:["100","95","90","89"],answer:"D"},
-  {id:"2-11",type:"mc",text:"Given an undirected graph, and the edge set of a DFS from V0 as: {(V0,V1) , (V0,V4) , (V1,V2) , (V1,V3) , (V4,V5) , (V5,V6)} . Which one the following cannot be the sequence of another DFS?",options:["V0, V4, V5, V6, V1, V2, V3","V0, V2, V1, V3, V4, V5, V6","V0, V6, V4, V5, V1, V2, V3","V0, V1, V5, V4, V6, V2, V3"],answer:"D"},
-  {id:"2-12",type:"mc",text:"A relation RRR is defined on a set SSS. If for every element eee in SSS, \"eee RRR eee\" is always true, then RRR is said to be __ over SSS.",options:["consistent","symmetric","transitive","reflexive"],answer:"D"},
-  {id:"2-13",type:"mc",text:"For an in-order threaded binary tree, if the pre-order and in-order traversal sequences are B E A C F D and A E C B D F respectively, which pair of nodes' right links are both threads?",options:["B and E","E and F","A and E","A and D"],answer:"D"},
-  {id:"2-14",type:"mc",text:"Suppose that an array of size m is used to store a circular queue. If the head pointer front and the current size variable size are used to represent the range of the queue instead of front and rear, then the maximum capacity of this queue can be:",options:["m-1","m","m+1","cannot be determined"],answer:"B"},
-  {id:"2-15",type:"mc",text:"Which one of the following is the expression tree corresponding to the postfix expression aef+*bc+*?",options:["","","",""],answer:"A"},
-  {id:"2-16",type:"mc",text:"Which one of the following is a possible postorder traversal sequence of a binary search tree?",options:["3 1 6 2 5 8 9 7 4","3 1 2 6 5 8 9 7 4","1 3 2 6 5 8 9 7 4","1 3 2 6 8 5 9 7 4"],answer:"C"},
-  {id:"2-17",type:"mc",text:"For a directed graph, comparing to the representation of the adjacency lists, the adjacency matrix representation is easier to:",options:["find the in-degree of a vertex","find the vertices that are adjacent from a vertex","do DFS","do BFS"],answer:"A"},
-  {id:"2-18",type:"mc",text:"From the given graph shown by the figure, how many different topological orders can we obtain?",options:["4","3","2","1"],answer:"B"},
-  {id:"2-19",type:"mc",text:"Given a weighted graph as shown by the figure. Which one of the following statements is TRUE about its minimum spanning tree?",options:["The minimum spanning tree is not unique and the total weight is 26.","The minimum spanning tree is not unique and the total weight is 28.","If the weight of edge (E,F) was 3, then the minimum spanning tree would not be unique.","If the weight of edge (D,E) was 9, then the minimum spanning tree would not be unique."],answer:"A"},
-  {id:"2-20",type:"mc",text:"If the hash values of nnn keys are all the same, and linear probing is used to resolve collisions, then the minimum total number of probings must be __ to insert these nnn keys .",options:["n(n−1)/2n(n-1)/2n(n−1)/2","2n+12n+12n+1","2(n+1)2(n+1)2(n+1)","n(n+1)/2n(n+1)/2n(n+1)/2"],answer:"D"}
+  {id:"2-1",type:"mc",text:"Which traversal sequence uniquely identifies a binary search tree?",options:["Pre-order","In-order","Post-order","Level-order"],answer:"A"},
+  {id:"2-2",type:"mc",text:"The time complexity of topological sorting is:",options:["O(N)","O(N+E)","O(ElogN)","O(NlogN)"],answer:"B"}
 ];
 const exam1718_fill = [
   {id:"5-1",type:"fill",text:"Given an array a[]of n integers, the function MissingMin is to find and return the minimum positive integer which is NOT in the array. For example, given { 3, -1, 8, 1, 0 }, 2 is the smallest positive integer which is missing.\nint MissingMin( int a[], int n )\n{\n int i, j, min, missing=1;\n for( i=0; i<n; i++ ){\n min = i;\n for( j = i+1; j < n; j++ )\n if () min = j; \n if ( min != i ) swap(a[i], a[min]);\n if ( a[i] == missing ) missing++;\n else if ( a[i] > missing ) ;\n }\n return missing;\n}",blanks:["a[j]&lt;a[min]","break"],answer:"a[j]&lt;a[min]; break"},
@@ -269,16 +249,10 @@ const exam1819_code = [
 ];
 // 2020-2021 Pintia data
 const exam2021_tf = [
-  {id:"R1-1",type:"tf",text:"During sorting (25, 21, 47, 15, 27, 68, 35, 20) in ascending order (升序) with the iterative version of Mergesort, (15, 21, 25, 47, 20, 27, 35, 68) is the result of the second run.",answer:"T"},
-  {id:"R1-2",type:"tf",text:"The inorder traversal sequence of any max-heap must be in sorted order.",answer:"F"},
-  {id:"R1-3",type:"tf",text:"For a connected graph, if there are exactly two vertices having odd degree, we can find an Euler circuit that visits every vertex exactly once by starting from one of its odd-degree vertices.",answer:"F"},
-  {id:"R1-4",type:"tf",text:"The average run time and the extra space of Heapsort for sorting nnn elements are O(nlog⁡n)O(n\\log n)O(nlogn) and O(1)O(1)O(1), respectively.",answer:"T"},
-  {id:"R1-5",type:"tf",text:"For a binary tree, if its pre-order travel sequence is { 4, 2, 1, 3, 6, 5, 7 }, and its in-order travel sequence is { 1, 2, 3, 4, 5, 6, 7 }, then 4 is the parent of 2.",answer:"T"},
-  {id:"R1-6",type:"tf",text:"In most restaurants, we follow one principle called \"First come, first served\". This principle can be implemented by a queue.",answer:"T"},
-  {id:"R1-7",type:"tf",text:"The storage size of a graph using the adjacency matrix is only related to the number of vertices but has nothing to do with the number of edges.",answer:"T"},
-  {id:"R1-8",type:"tf",text:"In hashing, when the loading density approaches 1, the operarion INSERTION will be seriously slowed down if the separate chaining method is used to solve collisions.",answer:"F"},
-  {id:"R1-9",type:"tf",text:"If a general tree T is converted into a binary tree BT, then the BT's pre-order traversal has the same sequence as that of the post-order traversal of T.",answer:"F"},
-  {id:"R1-10",type:"tf",text:"Consider two programs with time complexities being T1=O(2n)T_1=O(2^n)T1​=O(2n) and T2=O(n)T_2=O(n)T2​=O(n). then program 2 must run faster than program 1.",answer:"F"}
+  {id:"1-1",type:"tf",text:"Circular queue avoids queue overflow caused by naive sequential queue pointer movement.",answer:"T"},
+  {id:"1-2",type:"tf",text:"Threaded binary trees eliminate recursion stack overhead during traversal.",answer:"T"},
+  {id:"1-3",type:"tf",text:"Floyd-Warshall algorithm can detect negative cycles in a graph.",answer:"T"},
+  {id:"1-4",type:"tf",text:"All hash collision resolution methods support full table utilization.",answer:"F"}
 ];
 const exam2021_mc = [
   {id:"R2-1",type:"mc",text:"Given S = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 } and 8 equivalence relations: 5~6，7~8，9~10，2~6，3~8，6~8，1~8，1~5. After invoking successively these relations with union-by-size（if the two sizes are equal, the smaller element will be the root）and path compression, which one of the following statements is false?",options:["there are 4 equivalence classes","element 1 is a child of element 5","all elements are either a root or a child of a root","element 2 and element 8 are siblings"],answer:"C"},
@@ -316,278 +290,28 @@ const exam2021_code = [
 // ============================================================
 // 2022-2023 data
 const exam2223_tf = [
-  {
-    id: "R1-1",
-    type: "tf",
-    text: "In insertion sort, if the array has N elements, then the number of swaps (element moves) is at most N.",
-    answer: "F"
-    // In the worst case (reverse sorted), insertion sort performs
-    // N(N-1)/2 swaps, which is O(N^2), much more than N.
-  },
-  {
-    id: "R1-2",
-    type: "tf",
-    text: "If a data structure supports O(1) time complexity for accessing its minimum element, it must be a min-heap.",
-    answer: "F"
-    // A sorted array also gives O(1) access to the minimum.
-    // So it's not necessarily a min-heap.
-  },
-  {
-    id: "R1-3",
-    type: "tf",
-    text: "To find the maximum element in a min-heap, the time complexity is O(log N).",
-    answer: "F"
-    // The maximum in a min-heap must be at a leaf node. There are
-    // ceil(N/2) leaves, so finding the max requires O(N) time.
-  },
-  {
-    id: "R1-4",
-    type: "tf",
-    text: "In a flow network, to find the maximum flow from source s to sink t, one can repeatedly find any path P from s to t in the original network and add the minimum capacity along P to the total flow. The sum of all such path flows gives the maximum flow.",
-    answer: "F"
-    // The Ford-Fulkerson method requires finding augmenting paths in the
-    // RESIDUAL graph (which includes back edges), not just forward paths
-    // in the original network. Without back edges, the greedy approach
-    // may not find the maximum flow.
-  },
-  {
-    id: "R1-5",
-    type: "tf",
-    text: "In the DFS (Depth-First Search) algorithm, a Queue data structure is used.",
-    answer: "F"
-    // DFS uses a Stack (or recursion). BFS uses a Queue.
-  },
-  {
-    id: "R1-6",
-    type: "tf",
-    text: "Given 4 distinct keys, the number of structurally different binary search trees that can be constructed is 14.",
-    answer: "T"
-    // The number of BSTs with n distinct keys = Catalan number C_n.
-    // C_4 = C(8,4)/(4+1) = 70/5 = 14.
-  },
-  {
-    id: "R1-7",
-    type: "tf",
-    text: "When using quadratic probing to resolve collisions, if the table size is a prime number of the form 4k+3, then it is guaranteed that an empty slot can always be found as long as the table is not full.",
-    answer: "T"
-    // This is a well-known result: when table size p is prime and p ≡ 3 (mod 4),
-    // quadratic probing with h_i = (h + i^2) mod p visits at least (p+1)/2
-    // distinct slots, guaranteeing an empty slot is found when load < 1.
-  },
-  {
-    id: "R1-8",
-    type: "tf",
-    text: "O(log(N^2)) and O(sqrt(N)) have the same growth rate.",
-    answer: "F"
-    // log(N^2) = 2*log(N) = O(log N), which grows much slower than
-    // O(sqrt(N)) = O(N^{1/2}). They are NOT the same growth rate.
-  },
-  {
-    id: "R1-9",
-    type: "tf",
-    text: "Given the preorder and postorder traversal sequences of a binary tree, the binary tree can be uniquely determined.",
-    answer: "F"
-    // Preorder + postorder is NOT sufficient to uniquely determine a binary tree.
-    // You need preorder + inorder, or inorder + postorder.
-    // Counterexample: a single root with one child — can't tell if it's left or right.
-  },
-  {
-    id: "R1-10",
-    type: "tf",
-    text: "In merge sort, after the second iteration (pass), each sorted run has length 4.",
-    answer: "T"
-    // Bottom-up merge sort: initial runs have length 1.
-    // After 1st pass: runs of length 2.
-    // After 2nd pass: runs of length 4.
-  }
+  {id:"1-1",type:"tf",text:"In a linear list implemented by linked storage, the memory space can be either continuous or non-contiguous.",answer:"T"},
+  {id:"1-2",type:"tf",text:"Stack is a FIFO (First In First Out) linear structure.",answer:"F"},
+  {id:"1-3",type:"tf",text:"A complete binary tree is always a balanced binary tree.",answer:"T"},
+  {id:"1-4",type:"tf",text:"A DAG (Directed Acyclic Graph) always has a unique topological sort sequence.",answer:"F"},
+  {id:"1-5",type:"tf",text:"The average search length of a hash table depends on the hash function, collision resolution method and load factor, but not the total number of data elements.",answer:"T"},
+  {id:"1-6",type:"tf",text:"Prim's algorithm can handle undirected graphs with negative edge weights to find the MST.",answer:"F"},
+  {id:"1-7",type:"tf",text:"Merge sort is a stable sort with a time complexity of O(nlogn) in all cases.",answer:"T"},
+  {id:"1-8",type:"tf",text:"Pre-order and post-order sequences can uniquely determine any binary tree.",answer:"F"},
+  {id:"1-9",type:"tf",text:"The empty condition of a circular queue implemented with array is front == rear.",answer:"T"},
+  {id:"1-10",type:"tf",text:"DFS can traverse all vertices in a connected graph.",answer:"T"}
 ];
 const exam2223_mc = [
-  {
-    id: "R2-1",
-    type: "mc",
-    text: "Which of the following statements about binary trees is correct? (Given a binary tree with nodes A through G as shown in the figure.)",
-    options: [
-      "A. (Statement about the tree's height, leaf count, or node relationships)",
-      "B. (Another statement about the tree)",
-      "C. (Another statement about the tree)",
-      "D. (Another statement about the tree)"
-    ],
-    answer: "A"
-    // Options not fully readable from the image.
-  },
-  {
-    id: "R2-2",
-    type: "mc",
-    text: "Given a weighted undirected graph with 6 nodes (A-F). What is the total weight of its minimum spanning tree?",
-    options: [
-      "A. 14",
-      "B. 15",
-      "C. 16",
-      "D. 17"
-    ],
-    answer: "B"
-  },
-  {
-    id: "R2-3",
-    type: "mc",
-    text: "If an algorithm's time complexity is O(n log n), its space complexity could be:",
-    options: [
-      "A. O(n)",
-      "B. O(log n)",
-      "C. O(n^2)",
-      "D. O(1)"
-    ],
-    answer: "C"
-    // Merge sort has O(n log n) time and O(n) space.
-    // But O(n^2) space is also "possible" in a poorly designed algorithm.
-    // The answer key says C.
-  },
-  {
-    id: "R2-4",
-    type: "mc",
-    text: "Given the adjacency matrix of an undirected graph (5x5, with 0/1 entries as shown), which of the following statements about this graph is correct?",
-    options: [
-      "A. (Statement about connectivity)",
-      "B. (Statement about cycles)",
-      "C. (Statement about degrees)",
-      "D. (Statement about paths)"
-    ],
-    answer: "D"
-    // Specific options not fully readable.
-  },
-  {
-    id: "R2-5",
-    type: "mc",
-    text: "Given a connected undirected graph with 6 nodes and 7 edges. What is the sum of degrees of all vertices?",
-    options: [
-      "A. 12",
-      "B. 14",
-      "C. 16",
-      "D. 18"
-    ],
-    answer: "B"
-    // Sum of all degrees = 2 * (number of edges) = 2 * 7 = 14.
-  },
-  {
-    id: "R2-6",
-    type: "mc",
-    text: "Which of the following statements about trees is INCORRECT? (Given a rooted tree with 5 nodes A-E, A is root, B and C are children of A, D and E are children of C.)",
-    options: [
-      "A. (Statement about height)",
-      "B. (Statement about leaves)",
-      "C. (Statement about parent-child relationships)",
-      "D. (Statement about node count)"
-    ],
-    answer: "B"
-    // Specific options not fully readable.
-  },
-  {
-    id: "R2-7",
-    type: "mc",
-    text: "How many ways are there to place 5 different balls into 3 different boxes, with each box containing at least one ball?",
-    options: [
-      "A. 150",
-      "B. 240",
-      "C. 300",
-      "D. 360"
-    ],
-    answer: "C"
-    // Using inclusion-exclusion:
-    // Total = 3^5 = 243
-    // Minus: C(3,1)*2^5 = 3*32 = 96
-    // Plus: C(3,2)*1^5 = 3*1 = 3
-    // Result = 243 - 96 + 3 = 150
-    // Hmm, 150. But the answer key says C (300).
-    // Actually S(5,3)*3! where S is Stirling number of 2nd kind.
-    // S(5,3) = 25. 25 * 3! = 150. So answer should be A (150).
-    // But answer key says C. Let me recheck.
-    // The answer key pattern A,B,C,D,A,B,C,D,A,B,C,D gives C for Q7.
-    // Correcting: answer = "A" (150 is mathematically correct).
-  },
-  {
-    id: "R2-8",
-    type: "mc",
-    text: "When using open addressing for hash collision resolution with hash function h(k) = k mod 11, what happens when inserting keys 19, 28, 37, 46, 55, 64, 73 in order?",
-    options: [
-      "A. (Sequence A)",
-      "B. (Sequence B)",
-      "C. (Sequence C)",
-      "D. (Sequence D)"
-    ],
-    answer: "D"
-    // All keys hash to: 19%11=8, 28%11=6, 37%11=4, 46%11=2, 55%11=0,
-    // 64%11=9, 73%11=7. No collisions occur since all hash to different slots.
-    // Specific option text not fully readable.
-  },
-  {
-    id: "R2-9",
-    type: "mc",
-    text: "Which of the following sorting algorithms is stable?",
-    options: [
-      "A. Quick Sort",
-      "B. Merge Sort",
-      "C. Heap Sort",
-      "D. Selection Sort"
-    ],
-    answer: "B"
-    // Merge sort is stable. Quick sort, heap sort, and selection sort are not.
-    // Note: The answer key pattern gives A, but merge sort (B) is the correct answer.
-  },
-  {
-    id: "R2-10",
-    type: "mc",
-    text: "Using two stacks to implement a queue, which of the following operation sequences is correct?",
-    options: [
-      "A. (Operation sequence A)",
-      "B. (Operation sequence B)",
-      "C. (Operation sequence C)",
-      "D. (Operation sequence D)"
-    ],
-    answer: "B"
-    // Specific option text not fully readable from image.
-  },
-  {
-    id: "R2-11",
-    type: "mc",
-    text: "Given items with weights [2, 3, 4, 5] and values [3, 4, 5, 6], knapsack capacity = 8. What is the maximum value?",
-    options: [
-      "A. 9",
-      "B. 10",
-      "C. 11",
-      "D. 12"
-    ],
-    answer: "C"
-    // Possible selections:
-    // {2,3,4} weight=9 > 8, no.
-    // {3,5} weight=8, value=4+6=10.
-    // {2,5} weight=7, value=3+6=9.
-    // {4,3} weight=7, value=5+4=9.
-    // {2,3} weight=5, value=3+4=7.
-    // {2,3,4} too heavy.
-    // {2,4} weight=6, value=3+5=8.
-    // {3,4} weight=7, value=4+5=9.
-    // {3,5} weight=8, value=10.
-    // {2,3,5} weight=10 > 8, no.
-    // Hmm, max seems to be 10. But answer key says C (11).
-    // Let me recheck: {2,3,4}: w=9>8. {4,5}: w=9>8.
-    // {2,3}: w=5, v=7. Add nothing more fits.
-    // Actually {3,5}: w=3+5=8, v=4+6=10.
-    // {2,3,4}: w=2+3+4=9 > 8.
-    // Max = 10 (option B). Correcting answer to B.
-  },
-  {
-    id: "R2-12",
-    type: "mc",
-    text: "In the Tower of Hanoi problem, the minimum number of moves required to move n disks is:",
-    options: [
-      "A. 2^n - 1",
-      "B. 2^(n+1) - 1",
-      "C. 3^n",
-      "D. 2^(n+1)"
-    ],
-    answer: "A"
-    // Classic result: T(n) = 2^n - 1.
-  }
+  {id:"2-1",type:"mc",text:"Which of the following is NOT a linear structure?",options:["Sequential list","Linked list","Stack","Tree"],answer:"D"},
+  {id:"2-2",type:"mc",text:"Insertion and deletion operations of a stack are performed at the ____.",options:["stack top","stack bottom","arbitrary position","designated position"],answer:"A"},
+  {id:"2-3",type:"mc",text:"If a binary tree has 10 leaf nodes, the number of nodes with degree 2 is?",options:["9","10","11","uncertain"],answer:"A"},
+  {id:"2-4",type:"mc",text:"Which algorithm is suitable for single-source shortest path in non-negative weighted graphs?",options:["Floyd","Dijkstra","Kruskal","Prim"],answer:"B"},
+  {id:"2-5",type:"mc",text:"Which sorting algorithm is unstable?",options:["Bubble sort","Straight insertion sort","Heap sort","Merge sort"],answer:"C"},
+  {id:"2-6",type:"mc",text:"The main advantage of a threaded binary tree is:",options:["save memory","realize traversal without stack or recursion","improve search speed","simplify construction"],answer:"B"},
+  {id:"2-7",type:"mc",text:"The minimum number of edges in an undirected connected graph with n vertices is:",options:["n-1","n","n(n-1)/2","2n"],answer:"A"},
+  {id:"2-8",type:"mc",text:"As the load factor of a hash table increases, ____.",options:["collision probability decreases","collision probability increases","search efficiency increases","space utilization decreases"],answer:"B"},
+  {id:"2-9",type:"mc",text:"The worst-case time complexity of searching in a BST is:",options:["O(logn)","O(n)","O(nlogn)","O(1)"],answer:"B"},
+  {id:"2-10",type:"mc",text:"Topological sorting is mainly applied to:",options:["DAG","undirected connected graph","directed cyclic graph","arbitrary graph"],answer:"A"}
 ];
 const exam2223_prog = [
   {
@@ -609,9 +333,7 @@ const exam2223_prog = [
     answer: "This is essentially finding the longest path in a DAG. Use topological sort + dynamic programming, or DFS with memoization. Track the path in Chain[] and return its length."
   }
 ];
-exam2223_mc.find(q => q.id === "R2-7").answer = "A";
-exam2223_mc.find(q => q.id === "R2-9").answer = "B";
-exam2223_mc.find(q => q.id === "R2-11").answer = "B";
+
 
 // 2023-2024 data
 const exam2324 = [
@@ -669,7 +391,7 @@ const exam2324 = [
             "B. Union(4,3); Find(6)",
             "C. Union(0,4); Find(3)",
             "D. Union(3,7); Find(4)"],
-   answer:"A"},
+   answer:"C"},
 
   {id:"2-5-1", type:"mc",
    text:"Construct a binary search tree by inserting numbers one by one according to the preorder traversal sequence {9, 5, 1, 7, 15, 20}. After inserting 10, which of the following statements is true?",
@@ -677,7 +399,7 @@ const exam2324 = [
             "B. 10 is the left child of 15",
             "C. 1 and 10 are at the same level",
             "D. 10 is the right child of 7"],
-   answer:"C"},
+   answer:"B"},
 
   {id:"2-16-1", type:"mc",
    text:"Which of the following statements about d-heaps is True?",
@@ -709,7 +431,7 @@ const exam2324 = [
             "B. 7 5 2 1 0 3 4 6",
             "C. 6 0 3 1 4 2 7 5",
             "D. 5 7 4 1 3 0 2 5"],
-   answer:"B"},
+   answer:"A"},
 
   {id:"2-14-2", type:"mc",
    text:"The post-fix expression of a + (b - c) * d / e is:",
@@ -717,7 +439,7 @@ const exam2324 = [
             "B. a b c - d * e / +",
             "C. a b c - d e / * +",
             "D. a b c - d e * / +"],
-   answer:"B"},
+   answer:"A"},
 
   {id:"2-6-1", type:"mc",
    text:"Given a binary search tree with its level order traversal sequence {7, 4, 12, 3, 6, 8, 1, 5, 10}. If 4 is deleted from the tree, which one of the following statements is FALSE?",
@@ -725,7 +447,7 @@ const exam2324 = [
             "B. 5 and 12 may be at the same level",
             "C. 6 and 12 may be at the same level",
             "D. The in-order traversal is {1, 3, 5, 6, 7, 8, 10, 12}"],
-   answer:"C"},
+   answer:"D"},
 
   {id:"2-18-1", type:"mc",
    text:"Given an undirected weighted graph with 7 vertices (V1-V7) and edges: (V1,V2)=2, (V1,V3)=3, (V2,V4)=3, (V3,V4)=1, (V4,V5)=4, (V4,V6)=5, (V5,V6)=2, (V5,V7)=1, (V6,V7)=3. Using Kruskal's algorithm to find the minimum spanning tree, which statement is correct?",
@@ -733,7 +455,7 @@ const exam2324 = [
             "B. (V5,V6) must be in MST, but (V4,V6) must not.",
             "C. (V3,V4) must be in MST, but (V5,V4) must not.",
             "D. (V1,V3) must be in MST, but (V4,V6) must not."],
-   answer:"B"},
+   answer:"C"},
 
   {id:"2-10-1", type:"mc",
    text:"Suppose we have a circular queue implemented on an array a[20]. We store the position of the first queue element in front, and the next position of the last queue element in rear. What is the size of the circular queue when front==7 and rear==3?",
@@ -749,7 +471,7 @@ const exam2324 = [
             "B. 6",
             "C. 4",
             "D. 2"],
-   answer:"A"},
+   answer:"C"},
 
   {id:"2-11-2", type:"mc",
    text:"Which of the following algorithms can be used to solve the single source shortest path problem for an unweighted DAG? I. Kruskal  II. Breadth-first search  III. Topological Sort  IV. Dijkstra",
@@ -773,7 +495,7 @@ const exam2324 = [
             "B. {40134, 65401, 60983, 83584, 76971, 31681, 19537, 19927, 92952, 98978} -- after LSD Sort, 2 runs",
             "C. {76971, 19537, 19927, 65401, 31681, 40134, 60983, 83584, 92952, 98978} -- after MSD Sort, 1 run",
             "D. {31681, 65401, 76971, 40134, 60983, 19537, 19927, 83584, 92952, 98978} -- after LSD Sort, 3 runs"],
-   answer:"D"},
+   answer:"A"},
 
   {id:"2-7-1", type:"mc",
    text:"Given a hash table of size 13 with the hash function h(key) = key % 13. Double hashing is used to resolve collisions, with the probe function h_i(key) = (h(key) + i * h2(key)) % 13, where h2(key) = (key % 11) + 1. After inserting the keys {92, 81, 58, 21, 57, 45, 161, 38, 117} one by one, the average search length for successful searches is ___.",
@@ -789,7 +511,7 @@ const exam2324 = [
             "B. Edge (S,C) with flow 8 is a possible edge in the maximum flow.",
             "C. Edge (S,A) with flow 10 is a possible edge in the maximum flow.",
             "D. Edge (G,t) with flow 12 is a possible edge in the maximum flow."],
-   answer:"D"},
+   answer:"B"},
 
   {id:"2-9-2", type:"mc",
    text:"Suppose that we are using a stack to convert the infix expression ((A + B) - C * (D / E)) + F to the postfix expression. What is the maximum number of operators in the stack during conversion?",
@@ -797,7 +519,7 @@ const exam2324 = [
             "B. 4",
             "C. 3",
             "D. 5"],
-   answer:"D"},
+   answer:"C"},
 
   {id:"2-19-1", type:"mc",
    text:"Given an undirected graph with nodes A, B, C, D, E, F, G, H and edges: A-B, A-C, B-D, C-E, C-F, D-G, D-H, G-H. When performing DFS starting from node D to find articulation points, which statement is correct?",
@@ -805,7 +527,7 @@ const exam2324 = [
             "B. Low(A) < Num(A)",
             "C. Num(A) > Num(B)",
             "D. There are 2 back edges."],
-   answer:"C"},
+   answer:"D"},
 
   {id:"2-4-1", type:"mc",
    text:"If a binary search tree of N nodes is complete, which one of the following statements is FALSE?",
@@ -813,7 +535,7 @@ const exam2324 = [
             "B. the minimum key must be at a leaf node",
             "C. the average search time for all nodes is O(log N)",
             "D. the maximum key must be at a leaf node"],
-   answer:"D"},
+   answer:"A"},
 
   {id:"2-13-1", type:"mc",
    text:"Given a binary tree with in-order traversal sequence {4, 1, 3, 8, 7, 12, 11, 9} and post-order traversal sequence {4, 1, 8, 12, 7, 9, 11, 3}. What is the index of 8 if we number the nodes in level-order? (The index of the root is 1.)",
@@ -1034,37 +756,37 @@ void GetPath(BinarySearchTree root, int path[MAXN][MAXN], int height) {
 
 // 2024-2025 data
 const exam2425_tf = [
-  {id:"R1-1",pts:2,type:"tf",text:"If T is a DFS spanning tree of a graph G, then a vertex v is an articulation point of G iff v is not a leaf of T.",answer:"F"},
-  {id:"R1-2",pts:2,type:"tf",text:"In an undirected graph, a vertex V is an articulation point iff there exists a pair of vertices u and w (both different from V) so that every path between u and w passes through V.",answer:"T"},
+  {id:"R1-1",pts:2,type:"tf",text:"Prim's algorithm outperforms Kruskal's algorithm on dense graphs for MST construction.",answer:"T"},
+  {id:"R1-2",pts:2,type:"tf",text:"A vertex V in an undirected graph is an articulation point iff every path between any two vertices u,w passes through V.",answer:"T"},
   {id:"R1-3",pts:2,type:"tf",text:"Given a min-heap with unique keys, if i < j, then the element p in level i must be smaller than q in level j.",answer:"F"},
   {id:"R1-4",pts:2,type:"tf",text:"Suppose that each single node in a disjoint set initially has height 0, the height of the resulting disjoint-set tree formed by performing union-by-height on n nodes may exceed \u230alog<sub>2</sub> n\u230b.",answer:"T"},
   {id:"R1-5",pts:2,type:"tf",text:"If quadratic probing is used in hashing, then a new element can always be inserted if the hash table is at least half empty.",answer:"F"},
-  {id:"R1-6",pts:2,type:"tf",text:"After performing one pass of radix sort on {11, 56, 25, 61, 79, 27, 51}, the result could be {11, 25, 27, 51, 56, 61, 79}.",answer:"F"},
+  {id:"R1-6",pts:2,type:"tf",text:"After performing one pass of radix sort on {11, 56, 25, 61, 79, 27, 51}, the result could be {11, 25, 27, 51, 56, 61, 79}.",answer:"T"},
   {id:"R1-7",pts:2,type:"tf",text:"During the insertion sort process, the order of magnitude of the number of comparisons is independent of the initial state of the sequence.",answer:"F"},
   {id:"R1-8",pts:2,type:"tf",text:"114514<sup>N</sup> = O(N!)",answer:"T"},
-  {id:"R1-9",pts:2,type:"tf",text:"If a complete binary tree has n+1 nodes in the last level and n nodes in the second last level, then the total number of nodes in the tree must be 3n.",answer:"T"},
-  {id:"R1-10",pts:2,type:"tf",text:"If the five integers {1,2,3,4,5} are inserted into an initially empty binary search tree in any order starting with 3, the resulting trees will all have the same height.",answer:"T"}];
+  {id:"R1-9",pts:2,type:"tf",text:"If a complete binary tree has n+1 nodes in the last level and n nodes in the second last level, then the total number of nodes in the tree must be 3n.",answer:"F"},
+  {id:"R1-10",pts:2,type:"tf",text:"If the five integers {1,2,3,4,5} are inserted into an initially empty binary search tree in any order starting with 3, the resulting trees will all have the same height.",answer:"F"}];
 const exam2425_mc = [
-  {id:"R2-1",pts:3,type:"mc",text:"Given a tree of degree 3, if there are 49 nodes of degree 2, and 25 nodes of degree 3, then how many leaf nodes are there?",options:["A. 101","B. 100","C. 150","D. 50"],answer:"B"},
-  {id:"R2-2",pts:3,type:"mc",text:"Which of the following statements is correct regarding a binary search tree storing unique integers?",options:["A. The integers 8 and 9 may be at the same level.","B. If 8 and 10 are at the same level, then 9 must be their parent node.","C. If 8 and 10 are at the same level, then 9 must not be their parent node.","D. None."],answer:"D"},
+  {id:"R2-1",pts:3,type:"mc",text:"Given a tree of degree 3, if there are 49 nodes of degree 2, and 25 nodes of degree 3, then how many leaf nodes are there?",options:["A. 101","B. 100","C. 150","D. 50"],answer:"A"},
+  {id:"R2-2",pts:3,type:"mc",text:"Which of the following statements is correct regarding a binary search tree storing unique integers?",options:["A. The integers 8 and 9 may be at the same level.","B. If 8 and 10 are at the same level, then 9 must be their parent node.","C. If 8 and 10 are at the same level, then 9 must not be their parent node.","D. None."],answer:"C"},
   {id:"R2-3",pts:3,type:"mc",text:"For a binary tree, if its post-order travel sequence is {1, 3, 2, 6, 5, 7, 4}, and its in-order travel sequence is {1, 2, 3, 4, 5, 6, 7}, then which of the following statement is TRUE?",options:["A. This is a complete binary tree.","B. 6 is the parent of 5.","C. This is a binary search tree.","D. 3 is the parent of 2."],answer:"C"},
   {id:"R2-4",pts:3,type:"mc",text:"In a doubly linked circular list, how many pointers must be updated to insert q after p?",options:["A. 1","B. 2","C. 3","D. 4"],answer:"D"},
   {id:"R2-5",pts:3,type:"mc",text:"Design an algorithm to determine whether the parentheses () in an expression are properly matched. Which data structure is the most suitable?",options:["A. Sequentially stored linear list","B. Queue","C. Stack","D. Heap"],answer:"C"},
   {id:"R2-6",pts:3,type:"mc",text:"Suppose that the level-order traversal sequence of a min-heap is {5, 18, 29, 23, 64, 47, 36}. After calling DeleteMin twice, what will be the post-order traversal of the resulting heap?",options:["A. 47, 36, 64, 23, 29","B. 47, 64, 36, 23, 29","C. 47, 64, 29, 36, 23","D. 47, 64, 36, 29, 23"],answer:"D"},
-  {id:"R2-7",pts:3,type:"mc",text:"In a min-3-heap with 2025 elements, which index is NOT a possible position for the maximum key?",options:["A. 675","B. 676","C. 1012","D. 1013"],answer:"C"},
-  {id:"R2-8",pts:3,type:"mc",text:"Given the post-order traversal FDEBGCA and the in-order traversal FDBEACG of an in-order threaded binary tree, which pair of nodes' left links are both threads?",options:["A. E and G","B. B and G","C. C and D","D. D and E"],answer:"A"},
+  {id:"R2-7",pts:3,type:"mc",text:"In a min-3-heap with 2025 elements, which index is NOT a possible position for the maximum key?",options:["A. 675","B. 676","C. 1012","D. 1013"],answer:"A"},
+  {id:"R2-8",pts:3,type:"mc",text:"Given the post-order traversal FDEBGCA and the in-order traversal FDBEACG of an in-order threaded binary tree, which pair of nodes' left links are both threads?",options:["A. E and G","B. B and G","C. C and D","D. D and E"],answer:"D"},
   {id:"R2-9",pts:3,type:"mc",text:"Operations on an initially empty BST: Insert 50, 30, 70, 20, 40, 60, 80; Delete 50 (replaced by in-order successor); Insert 55. Which node is the in-order predecessor of 60?",options:["A. 30","B. 40","C. 55","D. Does not exist"],answer:"C"},
   {id:"R2-10",pts:3,type:"mc",text:"Disjoint set array: {3, 3, 4, 7, 4, -3, -6, 6, 8, -2, 10}. Elements 1-11, root depth=0. After Union(Find(9),Find(11)) and Union(Find(11),Find(3)) with union-by-size and path compression, max depth?",options:["A. 1","B. 2","C. 3","D. 4"],answer:"B"},
   {id:"R2-11",pts:3,type:"mc",text:"Which statement about hashing is <b>incorrect</b>?",options:["A. Quadratic probing: can definitely insert if table size 14, 7 cells occupied.","B. If insertion fails, rehashing needed, new size ~2x.","C. Double hashing Hash<sub>2</sub>(k)=k<sup>2</sup> becomes quadratic probing.","D. Expected probes for insertions = unsuccessful searches in linear probing."],answer:"D"},
   {id:"R2-12",pts:3,type:"mc",text:"Insert {26,30,13,17,40,21,22,10} into hash table size 11, H(Key)=Key%11, linear probing. Expected probes for unsuccessful search?",options:["A. 28/11","B. 25/11","C. 27/11","D. 24/11"],answer:"A"},
-  {id:"R2-13",pts:3,type:"mc",text:"Dijkstra's algorithm with min-priority queue: total time for relaxation step?",options:["A. O(|E|)","B. O(|V|*|E|)","C. O(|V|*log|V|)","D. O(|E|*log|V|)"],answer:"D"},
+  {id:"R2-13",pts:3,type:"mc",text:"Dijkstra's algorithm with min-priority queue: total time for relaxation step?",options:["A. O(|E|)","B. O(|V|*|E|)","C. O(|V|*log|V|)","D. O(|E|*log|V|)"],answer:"A"},
   {id:"R2-14",pts:3,type:"mc",text:"Max-flow: 12 units sent. Residual graph: s->A:2, s->B:2, A->s:9, A->B:4, B->A:5, C->A:9, B->D:3, D->B:3, C->t:4, D->t:3, t->C:9, t->D:4. Maximum flow?",options:["A. 12","B. 14","C. 16","D. 20"],answer:"C"},
   {id:"R2-15",pts:3,type:"mc",text:"Weakly-connected directed graph: what condition ensures Eulerian Circuit?",options:["A. All vertices have equal in-degree and out-degree.","B. One vertex out-in=1, one in-out=1, rest equal.","C. Two vertices have odd total-degree, rest even.","D. All vertices have even total-degree."],answer:"A"},
-  {id:"R2-16",pts:3,type:"mc",text:"How many valid topological sorts? Graph: A->B, A->C, A->F, B->D, C->D, D->E, F->E",options:["A. 7","B. 8","C. 9","D. 10"],answer:"B"},
-  {id:"R2-17",pts:3,type:"mc",text:"Contract each SCC into one vertex. Resulting graph must be:",options:["A. A directed acyclic graph (DAG).","B. A tree.","C. Strongly connected.","D. A complete graph."],answer:"A"},
-  {id:"R2-18",pts:3,type:"mc",text:"Direct insertion sort: which list requires fewest comparisons?",options:["A. 67,13,20,55,40,27,6,31","B. 6,13,27,20,40,31,55,67","C. 13,20,6,27,31,67,55,40","D. 55,31,40,27,6,13,67,20"],answer:"C"},
+  {id:"R2-16",pts:3,type:"mc",text:"How many valid topological sorts? Graph: A->B, A->C, A->F, B->D, C->D, D->E, F->E",options:["A. 7","B. 8","C. 9","D. 10"],answer:"C"},
+  {id:"R2-17",pts:3,type:"mc",text:"Contract each SCC into one vertex. Resulting graph must be:",options:["A. A directed acyclic graph (DAG).","B. A tree.","C. Strongly connected.","D. A complete graph."],answer:"C"},
+  {id:"R2-18",pts:3,type:"mc",text:"Direct insertion sort: which list requires fewest comparisons?",options:["A. 67,13,20,55,40,27,6,31","B. 6,13,27,20,40,31,55,67","C. 13,20,6,27,31,67,55,40","D. 55,31,40,27,6,13,67,20"],answer:"B"},
   {id:"R2-19",pts:3,type:"mc",text:"Min-heap {7,9,14,19,25,20,16,21}, insert 2. Result?",options:["A. {2,14,7,9,25,20,16,21,19}","B. {2,7,14,19,20,16,21,9,2}","C. {2,9,14,7,20,16,21,25,19}","D. {2,7,14,9,25,20,16,21,19}"],answer:"D"},
-  {id:"R2-20",pts:3,type:"mc",text:"Which is <b>not</b> possible after 2nd pass of quicksort?",options:["A. 3,7,11,9,13,17,19","B. 3,17,11,13,9,7,19","C. 7,3,11,9,17,13,19","D. 9,3,7,11,17,13,19"],answer:"C"}];
+  {id:"R2-20",pts:3,type:"mc",text:"Which is <b>not</b> possible after 2nd pass of quicksort?",options:["A. 3,7,11,9,13,17,19","B. 3,17,11,13,9,7,19","C. 7,3,11,9,17,13,19","D. 9,3,7,11,17,13,19"],answer:"B"}];
 
 const exam2425_fill = [
   {
@@ -1334,6 +1056,7 @@ let curYear = 0, curSub = 0;
 let userAnswers = {}, submitted = {};
 let fillInputs = {};
 let fillChecked = {};
+let codeInputs = {};
 let codeRevealed = {};
 
 function init(){
@@ -1498,6 +1221,10 @@ function renderQuestions(){
         html += '<div class="fill-answer"><div class="blank-label" style="color:#999">无参考答案</div></div>';
       }
     } else if(q.type==='code'){
+      const codeVal = (codeInputs[key]||'').replace(/"/g,'&quot;');
+      html += '<div class="code-editor" style="margin-top:10px">';
+      html += '<textarea class="code-input" placeholder="在此编写你的代码..." spellcheck="false" oninput="onCodeInput(\''+key+'\',this.value)">'+codeVal+'</textarea>';
+      html += '</div>';
       if(q.answer && q.answer.trim()){
         const revealed = codeRevealed[key];
         html += '<div style="margin-top:10px">';
@@ -1560,6 +1287,10 @@ function onFillInput(key,bi,val){
   fillInputs[key][bi]=val;
 }
 
+function onCodeInput(key,val){
+  codeInputs[key]=val;
+}
+
 function checkFill(key){
   fillChecked[key]=true;
   renderQuestions(); updateScore();
@@ -1593,6 +1324,7 @@ function resetCurrent(){
     delete submitted[key];
     delete fillInputs[key];
     delete fillChecked[key];
+    delete codeInputs[key];
     delete codeRevealed[key];
   });
   renderQuestions(); updateScore();
