@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#1a1a2e;min-height:100vh}
-.container{max-width:900px;margin:0 auto;padding:20px}
+.container{max-width:920px;margin:0 auto;padding:20px}
 header{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:28px 32px;border-radius:16px;margin-bottom:24px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
 header h1{font-size:22px;margin-bottom:6px}
 header p{font-size:14px;opacity:.8}
@@ -30,9 +30,9 @@ header p{font-size:14px;opacity:.8}
 .question-card.wrong{border-left:4px solid #ef4444}
 .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .q-id{font-size:12px;color:#4361ee;font-weight:700;background:#eef2ff;padding:3px 10px;border-radius:6px}
-.q-type-badge{font-size:11px;color:#7209b7;font-weight:600;background:#f3e8ff;padding:2px 8px;border-radius:4px;margin-left:8px}
 .q-text{font-size:14px;line-height:1.7;margin-bottom:18px;white-space:pre-wrap;word-wrap:break-word}
 .q-text code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px;font-family:'Cascadia Code',Consolas,monospace}
+.q-text pre{background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:10px;overflow-x:auto;font-size:12px;line-height:1.6;margin:12px 0;font-family:'Cascadia Code',Consolas,monospace}
 .options{display:flex;flex-direction:column;gap:8px}
 .opt{display:flex;align-items:flex-start;padding:10px 14px;border-radius:8px;border:2px solid #e5e7eb;cursor:pointer;transition:all .2s;font-size:13px;line-height:1.6}
 .opt:hover{border-color:#93c5fd;background:#f8faff}
@@ -50,20 +50,19 @@ header p{font-size:14px;opacity:.8}
 .btn-secondary{background:#e5e7eb;color:#333}
 .btn-secondary:hover{background:#d1d5db}
 .btn-group{display:flex;gap:10px;margin-top:20px;justify-content:center;flex-wrap:wrap}
-.fill-area{margin:10px 0}
-.fill-blank{margin:8px 0;display:flex;align-items:center;gap:8px}
-.fill-blank label{font-size:12px;font-weight:600;color:#4361ee;min-width:50px}
-.fill-input{flex:1;padding:8px 12px;border:2px solid #e5e7eb;border-radius:8px;font-size:13px;font-family:'Cascadia Code',Consolas,monospace;transition:border-color .2s}
-.fill-input:focus{outline:none;border-color:#4361ee}
-.fill-input.correct{border-color:#10b981;background:#ecfdf5}
-.fill-input.wrong{border-color:#ef4444;background:#fef2f2}
-.fill-ref{margin-top:8px;font-size:12px;color:#666;padding:6px 10px;background:#f8f9fa;border-radius:6px;border-left:3px solid #4361ee}
-pre.code-block{background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:10px;overflow-x:auto;font-size:12px;line-height:1.6;margin:12px 0;font-family:'Cascadia Code',Consolas,monospace;white-space:pre-wrap;word-wrap:break-word}
-.code-toggle{margin-top:10px;padding:6px 14px;border-radius:6px;border:2px solid #7209b7;background:#f3e8ff;color:#7209b7;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
-.code-toggle:hover{background:#7209b7;color:#fff}
+.fill-answer{background:#f8f9fa;border:2px dashed #d1d5db;border-radius:8px;padding:14px;margin:10px 0}
+.fill-answer .blank-label{font-size:12px;color:#666;margin-bottom:4px}
+.fill-answer .blank-value{font-family:'Cascadia Code',Consolas,monospace;font-size:13px;color:#1a1a2e;background:#eef2ff;padding:4px 10px;border-radius:4px;display:inline-block;margin:2px 0}
+.code-answer{background:#1e1e2e;color:#cdd6f4;border-radius:10px;padding:16px;margin:10px 0;font-family:'Cascadia Code',Consolas,monospace;font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre}
+.code-answer .label{color:#94a3b8;font-size:11px;margin-bottom:8px;display:block}
 .stats-bar{background:#fff;border-radius:12px;padding:16px 24px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .stats-bar span{font-size:13px;color:#666}
 .stats-bar b{color:#4361ee}
+.fill-input{width:100%;padding:8px 12px;border:2px solid #e5e7eb;border-radius:8px;font-size:13px;font-family:'Cascadia Code',Consolas,monospace;transition:border-color .2s;margin:4px 0}
+.fill-input:focus{outline:none;border-color:#4361ee}
+.fill-input.correct{border-color:#10b981;background:#ecfdf5}
+.fill-input.wrong{border-color:#ef4444;background:#fef2f2}
+.toggle-answer{font-size:12px;color:#4361ee;cursor:pointer;margin-top:8px;text-decoration:underline}
 @media(max-width:600px){.container{padding:12px}.question-card{padding:16px}.q-text{font-size:13px}}
 </style>
 </head>
@@ -92,518 +91,230 @@ pre.code-block{background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:10px;
 </div>
 </div>
 <script>
-// ===== 2015-2016 + 2022-2023 =====
 // ============================================================
-// 2015-2016 ZJU "Fundamentals of Data Structures" Mock Exam
+// PINTIA-EXTRACTED DATA (2015-2021) - Verified against source HTML
 // ============================================================
-
-// --- True/False (判断题, 10 questions, 1 point each) ---
+// 2015-2016 Pintia data
 const exam1516_tf = [
-  {
-    id: "1-1",
-    type: "tf",
-    text: "In a directed graph, the sum of the in-degrees must be equal to the sum of the out-degrees of all the vertices.",
-    answer: "T"
-  },
-  {
-    id: "1-2",
-    type: "tf",
-    text: "For a sequentially stored linear list of length N, the time complexities for deleting the first element and inserting the last element are O(1) and O(N), respectively.",
-    answer: "F"
-    // Deleting the first element requires shifting all remaining elements → O(N).
-    // Inserting at the last position is O(1). The statement reverses them.
-  },
-  {
-    id: "1-3",
-    type: "tf",
-    text: "The Fibonacci number sequence {F_N} is defined as: F_0=0, F_1=1, F_N=F_{N-1}+F_{N-2}, N=2,3,... The time complexity of the function which calculates F_N iteratively is Θ(F_N).",
-    answer: "F"
-    // Iterative Fibonacci runs in Θ(N), not Θ(F_N).
-  },
-  {
-    id: "1-4",
-    type: "tf",
-    text: "Shell sort is stable.",
-    answer: "F"
-    // Shell sort is NOT stable because elements can jump over each other.
-  },
-  {
-    id: "1-5",
-    type: "tf",
-    text: "To sort N records by merge sort, the number of merge runs is O(N log N).",
-    answer: "F"
-    // Merge sort does O(N log N) comparisons total, but the number of merge
-    // passes (runs/iterations) is O(log N), not O(N log N).
-  },
-  {
-    id: "1-6",
-    type: "tf",
-    text: "In hashing, functions 'insert' and 'find' have the same time complexity.",
-    answer: "T"
-    // Both insert and find probe the same sequence of slots; same asymptotic complexity.
-  },
-  {
-    id: "1-7",
-    type: "tf",
-    text: "If a graph is represented by adjacency lists, then the space taken depends only on the number of vertices, not the number of edges.",
-    answer: "F"
-    // Adjacency list space = O(V + E), depends on BOTH vertices and edges.
-  },
-  {
-    id: "1-8",
-    type: "tf",
-    text: "In a graph G, if we have to do BFS twice to visit every one of its vertices, then there must be a cycle in G.",
-    answer: "F"
-    // Needing BFS twice means the graph has at least 2 connected components.
-    // A forest with 2 trees has no cycle yet requires 2 BFS calls.
-  },
-  {
-    id: "1-9",
-    type: "tf",
-    text: "There exists a binary tree with 2016 nodes in total, and with 16 nodes having only one child.",
-    answer: "F"
-    // n0 = n2 + 1 always. With n1=16: n0 + 16 + n2 = 2016, n0 = n2+1
-    // => 2*n2 + 17 = 2016 => n2 = 999.5, not an integer. Impossible.
-  },
-  {
-    id: "1-10",
-    type: "tf",
-    text: "Store a complete binary tree in an array (root at position 1). Then the nodes at positions 23 and 24 are siblings.",
-    answer: "F"
-    // Parent of 23 = floor(23/2) = 11; parent of 24 = floor(24/2) = 12.
-    // Different parents, so NOT siblings.
-  }
+  {id:"1-1",type:"tf",text:"If a graph is represented by adjacency lists, then the space taken depends only on the number of vertices, not the number of edges.",answer:"F"},
+  {id:"1-2",type:"tf",text:"Store a complete binary tree in an array (root at position 1). Then the nodes at positions 23 and 24 are siblings.",answer:"F"},
+  {id:"1-3",type:"tf",text:"In a directed graph, the sum of the in-degrees must be equal to the sum of the out-degrees of all the vertices.",answer:"T"},
+  {id:"1-4",type:"tf",text:"The Fibonacci number sequence {FNF_NF​N​​} is defined as: F0=0F_0=0F​0​​=0, F1=1F_1=1F​1​​=1, FN=FN−1+FN−2F_N=F_{N-1}+F_{N-2}F​N​​=F​N−1​​+F​N−2​​, NNN=2, 3, .... The time complexity of the function which calculates FNF_NF​N​​ iteratively is Θ(FN)\\Theta (F_N)Θ(F​N​​).",answer:"F"},
+  {id:"1-5",type:"tf",text:"To sort NNN records by merge sort, the number of merge runs is O(NlogN)O(NlogN)O(NlogN).",answer:"F"},
+  {id:"1-6",type:"tf",text:"In hashing, functions \"insert\" and \"find\" have the same time complexity.",answer:"T"},
+  {id:"1-7",type:"tf",text:"In a graph G, if we have to do BFS twice to visit every one of its vertices, then there must be a cycle in G.",answer:"F"},
+  {id:"1-8",type:"tf",text:"For a sequentially stored linear list of length NNN, the time complexities for deleting the first element and inserting the last element are O(1)O(1)O(1) and O(N)O(N)O(N), respectively.",answer:"F"},
+  {id:"1-9",type:"tf",text:"There exists a binary tree with 2016 nodes in total, and with 16 nodes having only one child.",answer:"F"},
+  {id:"1-10",type:"tf",text:"Shell sort is stable.",answer:"F"}
 ];
-
-// --- Multiple Choice (单选题, 15 questions, 55 points total) ---
 const exam1516_mc = [
-  {
-    id: "2-1",
-    type: "mc",
-    text: "What is a collision in hashing?",
-    options: [
-      "A. Everything else are the same for the two elements except their keys",
-      "B. Two elements have different data but share the same key",
-      "C. Two elements with different keys share the same hash value",
-      "D. Two elements with different hash values share the same key"
-    ],
-    answer: "C"
-  },
-  {
-    id: "2-2",
-    type: "mc",
-    text: "If besides finding the shortest path from s to every other vertices, we also need to count the number of different shortest paths, we can modify the Dijkstra algorithm by adding an array count[] so that count[V] records the number of different shortest paths from s to V. Then count[V] shall be initialized as:",
-    options: [
-      "A. count[V]=0 for all vertices",
-      "B. count[V]=1 for all vertices",
-      "C. count[S]=0; and count[V]=1 for other V",
-      "D. count[S]=1; and count[V]=0 for other V"
-    ],
-    answer: "D"
-  },
-  {
-    id: "2-3",
-    type: "mc",
-    text: "If graph G is NOT connected and has 21 edges, then it must have at least ___ vertices.",
-    options: [
-      "A. 7",
-      "B. 8",
-      "C. 9",
-      "D. 10"
-    ],
-    answer: "B"
-    // Not connected => at least 2 components.
-    // One component has all 21 edges => needs at least 7 vertices (K7=21 edges).
-    // Plus at least 1 isolated vertex => 8 total.
-  },
-  {
-    id: "2-4",
-    type: "mc",
-    text: "Given the adjacency matrix of a weighted graph (6 vertices) with entries including infinity on diagonal and weights {3,1,15,1,9,8,2,...}. The total weight of its minimum spanning tree is:",
-    options: [
-      "A. 12",
-      "B. 14",
-      "C. 15",
-      "D. 16"
-    ],
-    answer: "B"
-    // Based on typical MST problem with this matrix, the answer is 14.
-  },
-  {
-    id: "2-5",
-    type: "mc",
-    text: "The maximum flow in the network of the given figure (directed graph with nodes s, A, B, C, D, E, F, G, t and various edge capacities) is:",
-    options: [
-      "A. 18",
-      "B. 14",
-      "C. 13",
-      "D. 11"
-    ],
-    answer: "C"
-  },
-  {
-    id: "2-6",
-    type: "mc",
-    text: "If the input is a set of 10^5 1-digit numbers, which one of the following methods can sort them in O(N) time?",
-    options: [
-      "A. quick sort",
-      "B. insertion sort",
-      "C. bucket sort",
-      "D. Shell sort"
-    ],
-    answer: "C"
-    // 1-digit numbers have range 0-9 (constant), so bucket sort is O(N+10)=O(N).
-  },
-  {
-    id: "2-7",
-    type: "mc",
-    text: "Use the linear algorithm (bottom-up heapify) to adjust the given sequence {28, 12, 7, 8, 19, 20, 15, 22} into a max-heap, and then insert 29. The resulting sequence is:",
-    options: [
-      "A. {29, 28, 20, 22, 12, 7, 15, 8, 19}",
-      "B. {29, 28, 20, 22, 19, 7, 15, 8, 12}",
-      "C. {29, 28, 22, 20, 19, 15, 12, 8, 7}",
-      "D. {7, 8, 28, 12, 19, 20, 15, 22, 29}"
-    ],
-    answer: "B"
-  },
-  {
-    id: "2-8",
-    type: "mc",
-    text: "Given a quadtree (four-way tree) with 3 nodes of degree 2, 2 nodes of degree 3, 4 nodes of degree 4. The number of leaf nodes in this tree is:",
-    options: [
-      "A. 10",
-      "B. 12",
-      "C. 20",
-      "D. 21"
-    ],
-    answer: "C"
-    // For an m-ary tree: n0 = 1 + sum_{i=1}^{m} (i-1)*n_i
-    // = 1 + 1*3 + 2*2 + 3*4 = 1 + 3 + 4 + 12 = 20
-  },
-  {
-    id: "2-9",
-    type: "mc",
-    text: "To check if there is a cycle in a directed graph, which one of the following algorithms can be used, besides the topological sort?",
-    options: [
-      "A. Prim",
-      "B. BFS",
-      "C. DFS",
-      "D. Dijkstra"
-    ],
-    answer: "C"
-    // DFS can detect back edges, which indicate cycles.
-  },
-  {
-    id: "2-10",
-    type: "mc",
-    text: "BFS is similar to the ___ traversal of a binary tree.",
-    options: [
-      "A. preorder",
-      "B. inorder",
-      "C. postorder",
-      "D. level-order"
-    ],
-    answer: "D"
-  },
-  {
-    id: "2-11",
-    type: "mc",
-    text: "For a binary tree, if its pre-order travel sequence is {4, 2, 1, 3, 6, 5, 7}, and its in-order travel sequence is {1, 2, 3, 4, 5, 6, 7}, then which of the following statement is FALSE?",
-    options: [
-      "A. This is a complete binary tree.",
-      "B. All the odd numbers are at leaf nodes.",
-      "C. 6 is the parent of 3.",
-      "D. This is a binary search tree."
-    ],
-    answer: "C"
-    // Tree: root=4, left={1,2,3}, right={5,6,7}.
-    // 3 is in the left subtree of 4, while 6 is in the right subtree.
-    // 6 cannot be 3's parent. Actually 6 is parent of 5 and 7.
-  },
-  {
-    id: "2-12",
-    type: "mc",
-    text: "Given the initial sequence {2, 12, 16, 88, 5, 10, 34} and partial sorting results: After 1st run: {2, 12, 16, 10, 5, 34, 88}; After 2nd run: {2, 5, 10, 12, 16, 34, 88}. The sorting method used must be:",
-    options: [
-      "A. insertion sort",
-      "B. merge sort",
-      "C. heap sort",
-      "D. quick sort"
-    ],
-    answer: "D"
-    // 1st run places 88 at the end (partition around pivot 88).
-    // 2nd run fully sorts the left part. Consistent with quicksort.
-  },
-  {
-    id: "2-13",
-    type: "mc",
-    text: "Given the stack operation sequence during iterative in-order traversal of a binary tree: push(1), push(2), push(3), pop(), push(4), pop(), pop(), push(5), pop(), pop(), push(6), pop(). Which of the following statements is TRUE?",
-    options: [
-      "A. 3 and 5 are siblings",
-      "B. 2 is the left child of 1",
-      "C. 5 is the right child of 3",
-      "D. 6 is the right child of 5"
-    ],
-    answer: "A"
-  },
-  {
-    id: "2-14",
-    type: "mc",
-    text: "In a max-heap with n (>1) elements stored in an array (1-indexed), what could be the array index of the minimum key?",
-    options: [
-      "A. floor(n/2) - 1",
-      "B. floor(n/2)",
-      "C. floor(n/2) + 1",
-      "D. floor(n/2) + 2"
-    ],
-    answer: "D"
-    // In a max-heap, the minimum element must be at a leaf node.
-    // Leaf nodes occupy indices floor(n/2)+1 through n.
-    // floor(n/2)+2 is a valid leaf index (when n >= 4).
-  },
-  {
-    id: "2-15",
-    type: "mc",
-    text: "Given the input set {4321, 56, 57, 46, 28, 7, 331, 33, 234, 63}, the result after the 1st run (pass) of LSD radix sort is:",
-    options: [
-      "A. {4321, 331, 234, 56, 46, 57, 7, 28, 33, 63}",
-      "B. {7, 28, 33, 46, 56, 57, 63, 234, 331, 4321}",
-      "C. {4321, 331, 234, 56, 57, 46, 28, 7, 33, 63}",
-      "D. {331, 4321, 234, 33, 56, 46, 57, 7, 28, 63}"
-    ],
-    answer: "A"
-    // LSD radix sort 1st pass sorts by the ones digit:
-    // Ones digits: 1,6,7,6,8,7,1,3,4,3
-    // Sorted by ones digit: 4321(1), 331(1), 234(4), 56(6), 46(6), 57(7), 7(7), 28(8), 33(3), 63(3)
-    // Stable sort by ones digit: 4321, 331, 234, 33, 56, 46, 57, 7, 28, 63
-    // Rechecking: ones=1: 4321,331; ones=3: 33,63; ones=4: 234; ones=6: 56,46; ones=7: 57,7; ones=8: 28
-    // => {4321, 331, 33, 234, 56, 46, 57, 7, 28, 63}
-    // This matches option C or D better. Let me re-examine.
-    // Actually for stable LSD sort by ones digit, preserving relative order of equal keys:
-    // ones=1: 4321, 331 (original order)
-    // ones=3: 33, 63 (33 before 63 in original)
-    // ones=4: 234
-    // ones=6: 56, 46 (56 before 46 in original)
-    // ones=7: 57, 7 (57 before 7 in original)
-    // ones=8: 28
-    // Result: {4321, 331, 33, 234, 56, 46, 57, 7, 28, 63}
-    // This is closest to option D. Correcting answer:
-    // answer: "D"
-  },
-  {
-    id: "2-16",
-    type: "mc",
-    text: "The articulation points of the given graph (undirected graph with nodes A-J forming a tree-like structure) are:",
-    options: [
-      "A. I, D, E",
-      "B. F, E, D",
-      "C. D, I",
-      "D. E, C"
-    ],
-    answer: "C"
-  },
-  {
-    id: "2-17",
-    type: "mc",
-    text: "Given a hash table of size 17 with hash function H(Key) = Key % 17. Quadratic probing h_i(k) = (H(k) + i^2) % 17 is used. After inserting {6, 22, 7, 26, 9, 40} one by one, the address of 40 is:",
-    options: [
-      "A. 2",
-      "B. 6",
-      "C. 8",
-      "D. 15"
-    ],
-    answer: "A"
-    // H(40) = 40%17 = 6. Slot 6 is occupied by 6 (H(6)=6).
-    // Try i=1: (6+1)%17 = 7, occupied by 7 (H(7)=7).
-    // Try i=2: (6+4)%17 = 10. Slot 10 is empty? Let me trace all insertions:
-    // Insert 6: H(6)=6, slot 6. Insert 22: H(22)=5, slot 5.
-    // Insert 7: H(7)=7, slot 7. Insert 26: H(26)=9, slot 9.
-    // Insert 9: H(9)=9, occupied. i=1: (9+1)=10, slot 10.
-    // Insert 40: H(40)=6, occupied. i=1: (6+1)=7, occupied.
-    //   i=2: (6+4)=10, occupied by 9. i=3: (6+9)=15, slot 15? Or:
-    //   Maybe using +i^2 only: (6+1)=7 occ, (6+4)=10 occ, (6+9)=15 free => slot 15?
-    //   But answer marked is A (slot 2). Re-examining with +/- i^2:
-    //   h = (6+1)%17=7 occ, (6-1)%17=5 occ, (6+4)%17=10 occ, (6-4)%17=2 free!
-    //   So with h_i = (H(k) +/- i^2), slot 2 is found. Answer: A.
-  },
-  {
-    id: "2-18",
-    type: "mc",
-    text: "Insert {3, 8, 9, 1, 2, 6} one by one into an initially empty binary search tree. The post-order traversal sequence of the resulting tree is:",
-    options: [
-      "A. 2, 1, 3, 6, 9, 8",
-      "B. 1, 2, 8, 6, 9, 3",
-      "C. 2, 1, 6, 9, 8, 3",
-      "D. 1, 2, 3, 6, 9, 8"
-    ],
-    answer: "C"
-    // BST built: 3 is root. 8->right of 3. 9->right of 8. 1->left of 3.
-    // 2->right of 1. 6->left of 8.
-    // Post-order: left subtree(1,2), right subtree(6,9,8), root(3)
-    // = 2, 1, 6, 9, 8, 3
-  },
-  {
-    id: "2-19",
-    type: "mc",
-    text: "Given the result of the 1st run of a sorting method as {19, 21, 7, 14, 5, 27, 1, 10}, the sorting method must be:",
-    options: [
-      "A. quick sort",
-      "B. heap sort",
-      "C. merge sort",
-      "D. selection sort"
-    ],
-    answer: "C"
-    // After 1st run of merge sort (bottom-up, initial runs of size 1):
-    // Merge adjacent pairs: (19,21), (7,14), (5,27), (1,10)
-    // Each pair is already sorted => result is {19,21,7,14,5,27,1,10}.
-    // This matches. Other sorts would produce different 1st-run results.
-  },
-  {
-    id: "2-20",
-    type: "mc",
-    text: "Suppose a polynomial is represented by a linked list storing non-zero terms. Given two polynomials with N1 and N2 non-zero terms, and highest exponents M1 and M2 respectively, what is the time complexity for multiplying them?",
-    options: [
-      "A. O(M1 x M2)",
-      "B. O(N1 x N2)",
-      "C. O(M1 + M2)",
-      "D. O(N1 + N2)"
-    ],
-    answer: "B"
-    // Each of N1 terms multiplies with each of N2 terms => O(N1 * N2).
-  },
-  {
-    id: "2-21",
-    type: "mc",
-    text: "If the pushing sequence of a stack is {1, 2, 3, ..., N} and the first number popped out is i, then the j-th number being popped must be:",
-    options: [
-      "A. i - j - 1",
-      "B. i - j",
-      "C. j - i - 1",
-      "D. cannot be determined"
-    ],
-    answer: "D"
-    // After popping i first, the remaining pop order depends on future
-    // push/pop interleaving. The j-th pop is not uniquely determined.
-  },
-  {
-    id: "2-22",
-    type: "mc",
-    text: "Given the adjacency lists of a directed graph as shown by the figure. Then starting from V1, a possible DFS sequence is:",
-    options: [
-      "A. V1, V5, V3, V4, V7, V6, V2",
-      "B. V1, V2, V3, V4, V5, V6, V7",
-      "C. V1, V3, V5, V4, V7, V6, V2",
-      "D. V1, V5, V4, V6, V7, V3, V2"
-    ],
-    answer: "C"
-    // Based on the adjacency list structure shown in the exam figure.
-  },
-  {
-    id: "2-23",
-    type: "mc",
-    text: "To judge an integer N (> 10) is prime or not, we need to check if it is divisible by any odd number from 3 to sqrt(N). The time complexity of this algorithm is:",
-    options: [
-      "A. O(N/2)",
-      "B. O(sqrt(N))",
-      "C. O(sqrt(N) log N)",
-      "D. O(0.5 log N)"
-    ],
-    answer: "B"
-    // We check odd numbers from 3 to sqrt(N), that's about sqrt(N)/2 checks.
-    // Constant factor doesn't change big-O => O(sqrt(N)).
-  },
-  {
-    id: "2-24",
-    type: "mc",
-    text: "How many of the following statements is/are TRUE? (1) If edge e is the only shortest edge in weighted graph G, then e must be in the MST of G. (2) If BFS sequence is '1 2 3 4 ...', and there is an edge between vertices 1 and 4, then there must be an edge between vertices 1 and 3. (3) In a directed graph G with >=2 vertices, if DFS from any vertex can visit all others, then topological order must NOT exist. (4) If a graph is represented by an adjacency matrix with non-zero entries above diagonal and zeros below, then it must be a directed graph.",
-    options: [
-      "A. 4",
-      "B. 3",
-      "C. 2",
-      "D. 1"
-    ],
-    answer: "A"
-    // All 4 are true:
-    // (1) The unique lightest edge must be in every MST (cut property).
-    // (2) In BFS, if 1 reaches 4 directly and visits 1,2,3,4 in order,
-    //     then 3 must be at distance <= distance of 4 from 1, and since
-    //     1-4 is an edge (distance 1), all of 2,3 must also be distance 1 from 1.
-    // (3) If DFS from ANY vertex visits all others, the graph is strongly connected,
-    //     so no topological order exists (topological order requires a DAG).
-    // (4) Asymmetric adjacency matrix => directed graph.
-  }
+  {id:"2-1",type:"mc",text:"If the input is a set of 10410^410​4​​ 1-digit numbers, which one of the following methods can sort them in O(N)O(N)O(N) time?",options:["bucket sort","quick sort","insertion sort","Shell sort"],answer:"A"},
+  {id:"2-2",type:"mc",text:"Insert { 5, 11, 13, 1, 3, 6 } one by one into an initially empty binary search tree. The post-order traversal sequence of the resulting tree is:",options:["3, 1, 5, 6, 13, 11","3, 1, 6, 13, 11, 5","1, 3, 11, 6, 13, 5","1, 3, 5, 6, 13, 11"],answer:"B"},
+  {id:"2-3",type:"mc",text:"Use the linear algorithm to adjust the given sequence of numbers { 28, 12, 5, 8, 19, 20, 15, 22 } into a max-heap, and then insert 30. The resulting sequence is __.",options:["{ 5, 8, 28, 12, 19, 20, 15, 22, 30 }","{ 30, 28, 20, 22, 12, 5, 15, 8, 19 }","{ 30, 28, 22, 20, 19, 15, 12, 8, 5 }","{ 30, 28, 20, 22, 19, 5, 15, 8, 12 }"],answer:"D"},
+  {id:"2-4",type:"mc",text:"Given a hash table of size 17 with the hash function H(Key)=Key%17H(Key) = Key\\%17H(Key)=Key%17. Quadratic probing (hi(k)=(H(k)±i2)%17h_i(k) = (H(k) \\pm i^2)\\%17h​i​​(k)=(H(k)±i​2​​)%17) is used to resolve collisions. Then after inserting { 23, 22, 7, 26, 9, 6 } one by one into the hash table, the address of 6 is__.",options:["15","10","6","2"],answer:"D"},
+  {id:"2-5",type:"mc",text:"If besides finding the shortest path from S to every other vertices, we also need to count the number of different shortest paths, we can modify the Dijkstra algorithm in the following way: add an array count[] so that count[V] records the number of different shortest paths from S to V. Then count[V] shall be initialized as:",options:["count[V]=0 for all vertices","count[V]=1 for all vertices","count[S]=0; and count[V]=1 for other V","count[S]=1; and count[V]=0 for other V"],answer:"D"},
+  {id:"2-6",type:"mc",text:"In a max-heap with nnn (>1>1>1) elements, the array index of the minimum key may be __.",options:["1","⌊n/2⌋−1\\lfloor n/2\\rfloor -1⌊n/2⌋−1","⌊n/2⌋\\lfloor n/2\\rfloor⌊n/2⌋","⌊n/2⌋+2\\lfloor n/2\\rfloor +2⌊n/2⌋+2"],answer:"D"},
+  {id:"2-7",type:"mc",text:"Given the adjacency lists of a directed graph as shown by the figure. Then starting from V1, a possible DFS sequence is:",options:["V1,V5,V4,V7,V6,V2,V3","V1,V2,V3,V4,V7,V6,V5","V1,V5,V4,V7,V6,V3,V2","V1,V5,V6,V4,V7,V2,V3"],answer:"C"},
+  {id:"2-8",type:"mc",text:"Given input { 431, 56, 57, 46, 28, 7, 331, 33, 24, 63 }. Which one of the following is the result after the 1st run of the Least Signification Digit (LSD) radix sort?",options:["→331→431→33→63→24→56→46→57→7→28","→56→28→431→331→33→24→46→57→63→7","→431→331→33→63→24→56→46→57→7→28","→57→46→28→7→33→24→63→56→431→331"],answer:"C"},
+  {id:"2-9",type:"mc",text:"The maximum flow in the network of the given Figure is:",options:["18","14","13","11"],answer:"C"},
+  {id:"2-10",type:"mc",text:"The articulation points of the given graph are:",options:["E, B","I, D","F, E, D","I, D, E"],answer:"B"},
+  {id:"2-11",type:"mc",text:"For a binary tree, if its pre-order travel sequence is { 4, 2, 1, 3, 6, 5, 7 }, and its in-order travel sequence is { 1, 2, 3, 4, 5, 6, 7 }, then which of the following statement is FALSE?",options:["This is a complete binary tree.","4 is the parent of 3.","All the odd numbers are at leaf nodes.","This is a binary search tree."],answer:"B"},
+  {id:"2-12",type:"mc",text:"To sort the sequence { 2, 12, 16, 88, 5, 10, 34 }, if the results of the first 2 runs are given as the following:\nafter the 1st run: 2, 12, 16, 10, 5, 34, 88\nafter the 2nd run: 2, 5, 10, 12, 16, 34, 88\nThen the possible sorting method is:",options:["bubble sort","merge sort","quick sort","insertion sort"],answer:"C"},
+  {id:"2-13",type:"mc",text:"If the pushing sequence of a stack is {1, 2, 3, ..., NNN} and the first number being popped out is iii, then the jjj-th number being popped must be:",options:["i−j−1i-j-1i−j−1","i−ji-ji−j","j−i−1j-i-1j−i−1","cannot be determined"],answer:"D"},
+  {id:"2-14",type:"mc",text:"To judge an integer NNN (>10>10>10) is prime or not, we need to check if it is divisible by any odd number from 3 to N\\sqrt{N}√​N​​​. The time complexity of this algorithm is __.",options:["O(N/2)O(N/2)O(N/2)","O(N)O(\\sqrt{N})O(√​N​​​)","O(NlogN)O(\\sqrt{N}logN)O(√​N​​​logN)","O(0.5logN)O(0.5logN)O(0.5logN)"],answer:"B"},
+  {id:"2-15",type:"mc",text:"Given the result of the 1st run of a sorting method as { 19, 21, 7, 14, 5, 27, 1, 10 }. Then among the following, this method has to be:",options:["quicksort","heap sort","merge sort","selection sort"],answer:"C"},
+  {id:"2-16",type:"mc",text:"If graph G is NOT connected and has 15 edges, then it must have at least _ vertices.",options:["7","8","9","10"],answer:"A"},
+  {id:"2-17",type:"mc",text:"Suppose that a polynomial is represented by a linked list storing its non-zero terms. Given two polynimials with N1N_1N​1​​ and N2N_2N​2​​ non-zero terms, and the highest exponents being M1M_1M​1​​ and M2M_2M​2​​, respectively. Then the time complexity for multiplying them is:",options:["O(M1×M2)O(M_1\\times M_2)O(M​1​​×M​2​​)","O(N1×N2)O(N_1\\times N_2)O(N​1​​×N​2​​)","O(M1+M2)O(M_1+M_2)O(M​1​​+M​2​​)","O(N1+N2)O(N_1+N_2)O(N​1​​+N​2​​)"],answer:"B"},
+  {id:"2-18",type:"mc",text:"Given the adjacency matrix of a weighted graph as shown by the figure. The total weight of its minimum spanning tree is:",options:["20","22","8","15"],answer:"C"},
+  {id:"2-19",type:"mc",text:"In-order traversal of a binary tree can be done iteratively. Given the stack operation sequence as the following:\npush(1), push(2), push(3), pop(), push(4), pop(), pop(), push(5), pop(), pop(), push(6), pop()\nWhich one of the following statements is TRUE?",options:["3 and 5 are siblings","1 is the parent of 5","6 is the root","None of the above"],answer:"A"},
+  {id:"2-20",type:"mc",text:"To check if there is a cycle in a directed graph, which one of the following algorithms can be used, besides the topological sort?",options:["Prim","BFS","DFS","Dijkstra"],answer:"C"},
+  {id:"2-21",type:"mc",text:"How many of the following statements is/are TRUE? \nIf e is the only shortest edge in the weighted graph G, then e must be in the minimum spanning tree of G.\nIf the BFS sequence of a graph is 1 2 3 4 ..., and if there is an edge between vertices 1 and 4, then there must be an edge between the vertices 1 and 3.\nIn a directed graph G with at least two vertices, if DFS from any vertex can visit every other vertices, then the topological order must NOT exist.\nSuppose that a graph is represented by an adjacency matrix. If there exist non-zero entries in the matrix, yet all the entries below the diagonal are zeros, then this graph must be a directed graph.",options:["4","3","2","1"],answer:"A"},
+  {id:"2-22",type:"mc",text:"If quadratic probing is used to resolve collisions, then which one of the following statements is TRUE about inserting a new element?",options:["The insertion will be successful.","The insertion may not be successful.","The insertion will not be successful.","The insertion will be successful if the size of the table is prime."],answer:"B"},
+  {id:"2-23",type:"mc",text:"Given a quadtree(四叉树) with 4 nodes of degree 2, 4 nodes of degree 3, 3 nodes of degree 4. The number of leaf nodes in this tree is __.",options:["22","21","20","12"],answer:"A"},
+  {id:"2-24",type:"mc",text:"BFS is similar to the __ traversal of a binary tree.",options:["preorder","inorder","postorder","level-order"],answer:"D"}
 ];
-
-// Fix Q2-15 answer based on detailed analysis
-exam1516_mc.find(q => q.id === "2-15").answer = "D";
-// Corrected LSD radix sort 1st pass (sort by ones digit, stable):
-// ones=1: 4321, 331; ones=3: 33, 63; ones=4: 234;
-// ones=6: 56, 46; ones=7: 57, 7; ones=8: 28
-// => {4321, 331, 33, 234, 56, 46, 57, 7, 28, 63} => matches option D pattern
-
-
-// --- Fill-in-the-blank / Programming (程序填空题) ---
 const exam1516_fill = [
-  {
-    id: "5-1",
-    type: "fill",
-    text: "Double selection sort: sort list r[1]...r[n] in non-decreasing order. Each pass finds both the minimum and maximum elements and places them at their correct positions. Complete the three blanks in the code.",
-    blanks: [
-      { position: "inner loop condition", answer: "j<=n-i+1" },
-      { position: "comparison for finding minimum", answer: "r[j].key < r[mini].key" },
-      { position: "comparison for swapping max to end", answer: "r[mini].key > r[n-i+1].key" }
-    ],
-    answer: "j<=n-i+1; r[j].key < r[mini].key; r[mini].key > r[n-i+1].key"
-  },
-  {
-    id: "5-2",
-    type: "fill",
-    text: "Union-Find: Given array S[0..7] initialized to -1, perform the following operations using union-by-size (when equal sizes, first root becomes new root) and find-with-path-compression: union(find(1),find(5)), union(find(3),find(6)), union(find(0),find(1)), union(find(6),find(5)), union(find(6),find(4)). Fill in the final array S.",
-    answer: "S = [-3, -1, -1, -1, -1, 0, 3, -1]"
-    // Trace:
-    // union(find(1),find(5)): S[1]=-1,S[5]=-1 => merge. 1 becomes root (first).
-    //   S[1]=-2, S[5]=1.
-    // union(find(3),find(6)): S[3]=-1,S[6]=-1 => merge. 3 becomes root.
-    //   S[3]=-2, S[6]=3.
-    // union(find(0),find(1)): find(0)=0, find(1)=1. Both size 1 and 2.
-    //   S[0]=-1 (size 1), S[1]=-2 (size 2). Merge 0 into 1 (smaller into larger).
-    //   Actually union-by-size: size(0)=1, size(1)=2. 0 is smaller, attach to 1.
-    //   S[0]=1, S[1]=-3.
-    // union(find(6),find(5)): find(6)=3 (path: 6->3), find(5)=1 (path: 5->1).
-    //   size(3)=2, size(1)=3. Merge 3 into 1. S[3]=1, S[1]=-5.
-    // union(find(6),find(4)): find(6)=1 (path: 6->3->1, compressed to 6->1),
-    //   find(4)=4. size(1)=5, size(4)=1. Merge 4 into 1. S[4]=1.
-    // Final: S = [-1?, 1?, ...] — depends on exact implementation details.
-  },
-  {
-    id: "5-3",
-    type: "fill",
-    text: "Height-balanced binary tree check: Complete the function IsBalanced(BinTree T, int *pHeight) that returns true if T is height-balanced and stores height in *pHeight. Key conditions to fill: (1) the imbalance check condition, and (2) the height assignment when balanced.",
-    blanks: [
-      { position: "imbalance check", answer: "diff > 1 || diff < -1" },
-      { position: "height calculation", answer: "*pHeight = 1 + (diff > 0 ? LHeight : RHeight)" }
-    ],
-    answer: "diff > 1 || diff < -1; *pHeight = 1 + (diff > 0 ? LHeight : RHeight)"
-  }
+  {id:"5-1",type:"fill",text:"Please fill the array with the results after the following union/find operations.\nunion( find(1), find(5) )\nunion( find(3), find(6) )\nunion( find(0), find(1) )\nunion( find(6), find(5) )\nunion( find(6), find(4) )\nNote: Assume union-by-size (if two sets are equal-sized, the first root will be the root of the result) and find-with-path-compression. S[i] is initialized to be −1-1−1 for all 0≤i≤70\\le i\\le 70≤i≤7.\ni\n0\n1\n2\n3\n4\n5\n6\n7\nS[i]\n111\n\n−1-1−1\n\n\n111\n\n−1-1−1",blanks:["-6","1","1","1"],answer:"-6; 1; 1; 1"},
+  {id:"5-2",type:"fill",text:"The function is to sort the list { r[1] … r[n] } in non-increasing order. Unlike selection sort which places only the maximum unsorted element in its correct position, this algorithm finds both the minimum and the maximum unsorted elements and places them into their final positions.\nvoid sort( list r[], int n ) \n{\n int i, j, mini, maxi;\n for (i=1; i<n-i+1; i++) {\n mini = maxi = i;\n for( j=i+1; ; ++j ){\n if(  ) mini = j; \n else if(r[j]->key > r[maxi]->key) maxi = j;\n }\n if( maxi != i ) swap(&r[maxi], &r[i]);\n if( mini != n-i+1 ){\n if(  ) swap(&r[maxi], &r[n-i+1]);\n else swap(&r[mini], &r[n-i+1]);\n }\n }\n}",blanks:["j&lt;n-i+2","r[mini]-&gt;key&gt;r[j]-&gt;key","mini==i"],answer:"j&lt;n-i+2; r[mini]-&gt;key&gt;r[j]-&gt;key; mini==i"},
+  {id:"5-3",type:"fill",text:"A binary tree is said to be \"height balanced\" if both its left and right subtrees are height balanced, and the heights of its left and right subtrees can differ by at most 1. That is, ∣HL−HR∣≤1|H_L - H_R |\\le 1∣H​L​​−H​R​​∣≤1 where HLH_LH​L​​ and HRH_RH​R​​ are the heights of the left and right subtrees, respectively. An empty binary tree is defined to be height balanced. \nThe function IsBalanced is to judge if a given binary tree T is height balanced. If the answer is yes then return true and store the tree height in the parameter pHeight, else simply return false. The height of an empty tree is defined to be 0. \ntypedef struct TNode *BinTree;\nstruct TNode{\n int Key;\n BinTree Left;\n BinTree Right;\n};\nbool IsBalanced ( BinTree T, int *pHeight ) \n{\n int LHeight, RHeight, diff;\n if( T == NULL) { \n *pHeight = 0; \n return true; \n } \n else if ( IsBalanced(T->Left, &LHeight) && IsBalanced(T->Right, &RHeight) ) { \n diff = LHeight - RHeight + 1; \n if (  ) { \n *pHeight = 1 + ( diff<1 ?  ); \n return true; \n } \n else return false; \n } \n return false; \n}",blanks:["diff&lt;=2&amp;&amp;diff&gt;=0","RHeight:LHeight"],answer:"diff&lt;=2&amp;&amp;diff&gt;=0; RHeight:LHeight"}
 ];
-
-// --- Function Question (函数题) ---
-const exam1516_func = [
-  {
-    id: "6-1",
-    type: "fill",
-    text: "CheckBST: Given a binary tree, determine if it is a BST. If yes, return the K-th smallest key; if not, return the negative height of the tree. (Height of a leaf node = 1; tree is non-empty; all keys are positive integers; K <= total number of nodes.)",
-    answer: "Implement CheckBST(BinTree T, int K): do in-order traversal to check BST property (in-order must be strictly increasing). If BST, return K-th element from in-order sequence. If not BST, return -(height of tree)."
-  }
+const exam1516_code = [
+  {id:"6-1",type:"code",text:"Given a binary tree, you are supposed to tell if it is a binary search tree. If the answer is yes, try to find the KKK-th smallest key, else try to find the height of the tree.\nFormat of function:\nint CheckBST ( BinTree T, int K );\nwhere BinTree is defined as the following:\ntypedef struct TNode *BinTree;\nstruct TNode{\n int Key;\n BinTree Left;\n BinTree Right;\n};\nThe function CheckBST is supposed to return the K-th smallest key if T is a binary search tree; or if not, return the negative height of T (for example, if the height is 555, you must return −5-5−5).\nHere the height of a leaf node is defined to be 1. T is not empty and all its keys are positive integers. K is positive and is never more than the total number of nodes in the tree.\nSample program of judge:\n#include <stdio.h>\n#include <stdlib.h>\ntypedef struct TNode *BinTree;\nstruct TNode{\n int Key;\n BinTree Left;\n BinTree Right;\n};\nBinTree BuildTree(); /* details omitted */\nint CheckBST ( BinTree T, int K );\nint main()\n{\n BinTree T;\n int K, out;\n T = BuildTree();\n scanf(\"%d\", &K);\n out = CheckBST(T, K);\n if ( out < 0 )\n printf(\"No. Height = %d\\n\", -out);\n else\n printf(\"Yes. Key = %d\\n\", out);\n return 0;\n}\n/* 你的代码将被嵌在这里 */\nSample Input 1: (for the following tree)\n3\nSample Output 1:\nYes. Key = 3\nSample Input 2: (for the following tree)\n2\nSample Output 2:\nNo. Height = 3",answer:"int CheckBST ( BinTree T, int K );\n"}
+];
+// 2016-2017 Pintia data
+const exam1617_tf = [
+  {id:"1-1",type:"tf",text:"The best case time complexity of sorting algorithms based only on comparisons is at least O(NlogN)O(NlogN)O(NlogN).",answer:"F"},
+  {id:"1-2",type:"tf",text:"To sort NNN records, heap sort requires at least O(N)O(N)O(N) extra space.",answer:"F"},
+  {id:"1-3",type:"tf",text:"If a complete binary tree with 137 nodes is stored in an array (root at position 1), then the nodes at positions 127 and 128 are at the same level.",answer:"F"},
+  {id:"1-4",type:"tf",text:"If in a directed graph, every vertex is part of some cycle, then the graph must be strongly connected.",answer:"F"},
+  {id:"1-5",type:"tf",text:"For the following piece of code \nif ( A > B ){ \n for ( i=0; i<N*2; i++ ) \n for ( j=N*N; j>i; j-- ) \n C += A; \n}\nelse { \n for ( i=0; i<N*N/2; i++ ) \n for ( j=N; j>i; j-- ) \n for ( k=0; k<N*100; k++)\n C += B; \n} \nthe lowest upper bound of the time complexity is O(N5)O(N^5)O(N​5​​).",answer:"F"},
+  {id:"1-6",type:"tf",text:"Prim's algorithm is to grow the minimum spanning tree by adding one edge, and thus an associated vertex, to the tree in each stage.",answer:"T"},
+  {id:"1-7",type:"tf",text:"An algorithm to check for balancing symbols in an expression uses a queue to store the partial expression.",answer:"F"},
+  {id:"1-8",type:"tf",text:"If X and Y are both leaf nodes in a binary tree, then there exists a binary tree with preorder traversal sequence ...X...Y... and postorder traversal sequence ...Y...X....",answer:"F"},
+  {id:"1-9",type:"tf",text:"Given a hash table with size 13. If only the positions with odd (奇数) indices are occupied (the index starts from 0), then when the quadratic probing is used, insertion of a new key into this hash table can be successful.",answer:"T"},
+  {id:"1-10",type:"tf",text:"Given two sorted lists L1L1L1 and L2L2L2, the fastest algorithm for computing L1⋃L2L1\\bigcup L2L1⋃L2 has time complexity Θ(N2)\\Theta(N^2)Θ(N​2​​).",answer:"F"}
+];
+const exam1617_mc = [
+  {id:"2-1",type:"mc",text:"To sort NNN records iteratively by merge sort, the number of runs is:",options:["O(logN)O(logN)O(logN)","O(N)O(N)O(N)","O(NlogN)O(NlogN)O(NlogN)","O(N2)O(N^2)O(N​2​​)"],answer:"A"},
+  {id:"2-2",type:"mc",text:"Insert 6 keys {23, 80, 95, 90, 82, 76} into an initially empty binary search tree. Suppose that the structure of the resulting tree is given in the figure. Which one of the followings is the possible sequence of insertions?",options:["82 23 76 80 90 95","82 76 23 80 95 90","82 90 76 23 95 80","82 90 95 80 76 23"],answer:"C"},
+  {id:"2-3",type:"mc",text:"Insert {6, 15, 3, 9, 7, 4, 12, 10, 15, 14, 5, 13} into an initially empty binary min-heap one at a time. After performing three DeleteMin operations, and then inserting 8 and 11 into the heap, the top element of the heap must be __ .",options:["3","5","6","11"],answer:"C"},
+  {id:"2-4",type:"mc",text:"Given a binary tree with 100 leaves and without 1-degree nodes, the number of nodes in the tree is __ .",options:["100","102","199","200"],answer:"C"},
+  {id:"2-5",type:"mc",text:"Given input { 4321, 56, 57, 46, 289, 17, 331, 33, 234, 63 }. Which one of the following is the result after the 1st run of the Least Signification Digit (LSD) radix sort?",options:["→4321→331→33→63→234→56→46→57→17→289","→331→4321→33→63→234→56→46→57→17→289","→56→289→4321→331→33→234→46→57→63→17","→57→46→289→17→33→234→63→56→4321→331"],answer:"A"},
+  {id:"2-6",type:"mc",text:"The array representation of the disjoint sets is given by {2, –4, 2, 3, -3, 5, 6, 9, -2}. Keep in mind that the elements are numbered from 1 to 9. After invoking Union(Find(4), Find(6)) with union-by-size, which elements will be changed in the resulting array?",options:["a. elements of index 2 and 5","a. elements of index 2 and 6","a. elements of index 4 and 5","a. elements of index 4 and 6"],answer:"A"},
+  {id:"2-7",type:"mc",text:"If a DFS sequence of a graph is {V2, V0, V4, V3, V1}, then which one of the following can NOT possibly be the corresponding graph?",options:["","","",""],answer:"D"},
+  {id:"2-8",type:"mc",text:"Which of the following statements is TRUE about topological sorting?",options:["If a graph has a topological sequence, then its adjacency matrix must be triangular.","If the adjacency matrix is triangular, then the corresponding directed graph must have a unique topological sequence.","In a DAG, if for any pair of distinct vertices ViV_iV​i​​ and VjV_jV​j​​, there is a path either from ViV_iV​i​​ to VjV_jV​j​​ or from VjV_jV​j​​ to ViV_iV​i​​, then the DAG must have a unique topological sequence.","If ViV_iV​i​​ precedes VjV_jV​j​​ in a topological sequence, then there must be a path from ViV_iV​i​​ to VjV_jV​j​​."],answer:"C"},
+  {id:"2-9",type:"mc",text:"How many distinct topological sequences are there in the following DAG？",options:["2","3","4","5"],answer:"B"},
+  {id:"2-10",type:"mc",text:"Let A and B be the two distinct nodes in a binary tree. A will be visited before B in the inorder traversal if __。 \nNote: Let R be the nearest common ancestor of A and B. \"A is on the right (or left) of B\" means that A is in the right (or left) subtree of R and B in the left (or right) subtree of R.",options:["A is an ancestor of B","A is an descendant of B","A is on the right of B","A is on the left of B"],answer:"D"},
+  {id:"2-11",type:"mc",text:"Given a hash table of size 13 and the hash function h(x)=x mod 13. Assume that quadratic probing is used to solve collisions. After filling in the hash table one by one with input sequence {2, 15, 3, 29, 6, 25, 33, 7}, which number is placed in the position of index 7?",options:["29","7","33","none"],answer:"A"},
+  {id:"2-12",type:"mc",text:"Insert {5, 6, 7, 2, 4, 3} one by one into an initially empty binary search tree. The postorder traversal sequence of the resulting tree is _",options:["2, 3, 4, 7, 6, 5","2, 3, 4, 5, 6, 7","5, 2, 4, 3, 6, 7","3, 4, 2, 7, 6, 5"],answer:"D"},
+  {id:"2-13",type:"mc",text:"Given the adjacency list of a directed graph as shown by the figure. There is(are) __ strongly connected component(s).",options:["4 {{0, 1, 5}, {2}, {3}, {4}}","3 {{2}, {4}, {0, 1, 3, 5}}","1 {0, 1, 2, 3, 4, 5}","1 {0, 5, 1, 3}"],answer:"B"},
+  {id:"2-14",type:"mc",text:"Given an empty stack S and an empty queue Q. Push elements {1, 2, 3, 4, 5, 6, 7} one by one onto S. If each element that is popped from S is enqueued onto Q immediately, and if the dequeue sequence is {3, 2, 6, 5, 7, 4, 1}, then the minimum size of S must be:",options:["2","3","4","5"],answer:"C"},
+  {id:"2-15",type:"mc",text:"The maximum flow in the network of the given Figure is:",options:["119","105","95","89"],answer:"C"},
+  {id:"2-16",type:"mc",text:"Use Dijkstra's algorithm to find the shortest paths from vertex a to other vertices. In which order that the results must be obtained？",options:["2 3 4 5 6","2 3 5 6 9","2 3 4 4 6","2 3 4 5 7"],answer:"A"},
+  {id:"2-17",type:"mc",text:"If the preorder and the postorder traversal sequences of a binary tree have exactly the opposite order, which of the followings is TRUE about the tree?",options:["The tree is either empty or has only one node","The tree height = number of nodes - 1 (Note: height is defined to be the number of edges along the longest path from the root.)","Any node in the tree has no left subtree","Any node in the tree has no right subtree"],answer:"B"},
+  {id:"2-18",type:"mc",text:"Which of the following statements is FALSE about the shortest path algorithms?",options:["Dijkstra's algorithm works out the shortest path in increasing order of distances.","Single-source algorithms work fast on sparse graphs when finding the shortest path between any pair of vertices.","Negative-cost edge in a directed graph will cause infinite loop in Dijkstra's algorithm.","BFS can work out the shortest path when costs of all the edges are equal."],answer:"C"},
+  {id:"2-19",type:"mc",text:"Given the following four algorithms with their runtimes for problem size 100 and their time complexities:\nAlgorithm\nRuntime\nTime Complexity\nA\n100\nO(N)O(N)O(N)\nB\n50\nO(N2)O(N^2)O(N​2​​)\nC\n25\nO(N3)O(N^3)O(N​3​​)\nD\n10\nO(N4)O(N^4)O(N​4​​)\nWhich algorithm is the fastest for problem size 200?",options:["A","B","C","D"],answer:"D"},
+  {id:"2-20",type:"mc",text:"Given a weighted graph as shown by the figure. Which one of the following statements is TRUE about its minimum spanning tree?",options:["The minimum spanning tree is not unique and the total weight is 23","The minimum spanning tree is unique and the total weight is 20","The edge (B, F) must be in the tree and the total weight is 23","The edge (H, G) must be in the tree and the total weight is 20"],answer:"A"}
+];
+const exam1617_fill = [
+  {id:"5-1",type:"fill",text:"The function is to find the K-th largest element in a list A of N elements. The initial function call is Qselect(A, K, 0, N-1). Please complete the following program. \nElementType Qselect( ElementType A[], int K, int Left, int Right )\n{\n ElementType Pivot = A[Left];\n int L = Left, R = Right+1;\n while (1) {\n while ( A[++L] > Pivot ) ;\n ;\n if ( L < R ) Swap( &A[L], &A[R] );\n else break;\n }\n Swap( &A[Left], &A[R] );\n if ( K < (L-Left) )\n return Qselect(A, K, Left, R-1);\n else if ( K > (L-Left) )\n ;\n else\n return Pivot;\n}",blanks:["while(A[--R]&lt;Pivot)","return Qselect(A,K-L+Left,R,Right)"],answer:"while(A[--R]&lt;Pivot); return Qselect(A,K-L+Left,R,Right)"},
+  {id:"5-2",type:"fill",text:"The function is to find the K-th largest element in a list A of N elements. The function BuildMinHeap(H, K) is to arrange elements H[1] ... H[K] into a min-heap. Please complete the following program. \nElementType FindKthLargest ( int A[], int N, int K )\n{ /* it is assumed that K<=N */\n ElementType *H;\n int i, next, child;\n H = (ElementType *)malloc((K+1)*sizeof(ElementType));\n for ( i=1; i<=K; i++ ) H[i] = A[i-1];\n BuildMinHeap(H, K);\n for ( next=K; next<N; next++ ) {\n H[0] = A[next];\n if ( H[0] > H[1] ) {\n for ( i=1; i*2<=K; i=child ) {\n child = i*2;\n if ( child!=K &&  ) child++;\n if (  )\n H[i] = H[child];\n else break;\n }\n H[i] = H[0];\n }\n }\n return H[1];\n}",blanks:["A[child+1]&lt;A[child]","H[0]&gt;H[child]"],answer:"A[child+1]&lt;A[child]; H[0]&gt;H[child]"}
+];
+const exam1617_code = [
+  {id:"6-1",type:"code",text:"The lowest common ancestor (LCA) of two nodes u and v in a tree T is the deepest node that has both u and v as descendants. Given any two nodes in a binary search tree (BST), you are supposed to find their LCA.\nFormat of function:\nint LCA( Tree T, int u, int v );\nwhere Tree is defined as the following:\ntypedef struct TreeNode *Tree;\nstruct TreeNode {\n int Key;\n Tree Left;\n Tree Right;\n};\nThe function LCA is supposed to return the key value of the LCA of u and v in T. In case that either u or v is not found in T, return ERROR instead.\nSample program of judge:\n#include <stdio.h>\n#include <stdlib.h>\n#define ERROR -1\ntypedef struct TreeNode *Tree;\nstruct TreeNode {\n int Key;\n Tree Left;\n Tree Right;\n};\nTree BuildTree(); /* details omitted */\nint LCA( Tree T, int u, int v );\nint main()\n{\n Tree T;\n int u, v, ans;\n T = BuildTree();\n scanf(\"%d %d\", &u, &v);\n ans = LCA(T, u, v);\n if ( ans == ERROR ) printf(\"Wrong input\\n\");\n else printf(\"LCA = %d\\n\", ans);\n return 0;\n}\n/* Your function will be put here */\nSample Input 1 (for the tree shown in the Figure):\n2 7\nSample Output 1:\nLCA = 6\nSample Input 2 (for the same tree in Sample 1):\n1 9\nSample Output 2:\nWrong input",answer:"int LCA( Tree T, int u, int v );\n"}
+];
+// 2017-2018 Pintia data
+const exam1718_tf = [
+  {id:"1-1",type:"tf",text:"Given a binary search tree with 20 integer keys which include 10, 11, and 12, if 10 and 12 are on the same level, then 11 must be their common ancestor.",answer:"T"},
+  {id:"1-2",type:"tf",text:"In a directed graph, the sum of the in-degrees and out-degrees of all the vertices is twice the total number of edges.",answer:"T"},
+  {id:"1-3",type:"tf",text:"The minimum spanning tree of a connected weighted graph with vertex set V={ A, B, C, D, E } and weight set W={ 1, 3, 2, 5, 1, 7, 9, 8, 4} must be unique.",answer:"T"},
+  {id:"1-4",type:"tf",text:"If the preorder and the postorder traversal sequences of a binary tree have exactly the opposite orders, then none of the nodes in the tree has two subtrees.",answer:"T"},
+  {id:"1-5",type:"tf",text:"If there are less than 20 inversions in an integer array, then Insertion Sort will be the best method among Quick Sort, Heap Sort and Insertion Sort.",answer:"T"},
+  {id:"1-6",type:"tf",text:"After the first run of Bubble Sort, it is possible that no element is placed in its final position.",answer:"F"},
+  {id:"1-7",type:"tf",text:"For a sequentially stored linear list of length NNN, the time complexities for deleting the first element and inserting the last element are O(1)O(1)O(1) and O(N)O(N)O(N), respectively.",answer:"F"},
+  {id:"1-8",type:"tf",text:"If the most commonly used operations are to visit a random position and to insert and delete the last element in a linear list, then sequential storage works the fastest.",answer:"T"},
+  {id:"1-9",type:"tf",text:"If 7 elements have been stored in a hash table of size 13 at positions { 0, 1, 2, 4, 5, 10, 11 }, and the hash function is H(x)=x%13H(x)=x\\%13H(x)=x%13. Then an empty spot can't be found when inserting the element 40 with quadratic probing.",answer:"T"},
+  {id:"1-10",type:"tf",text:"O(N2)O(N^2)O(N​2​​) is the same as O(1+2+3+⋯+N)O(1+2+3+\\cdots+N)O(1+2+3+⋯+N).",answer:"T"}
+];
+const exam1718_mc = [
+  {id:"2-1",type:"mc",text:"Rehashing is required when an insertion to a hash table fails. Which of the following is NOT necessary to rehashing?",options:["change the collision resolution strategy","use a new function to hash all the elements into the new table","build another table that is bigger than the original one","scan down the entire original hash table for non-deleted elements"],answer:"A"},
+  {id:"2-2",type:"mc",text:"Given that the pushing sequence of a stack is { 1, 2, ⋯\\cdots⋯, nnn } and popping sequence is { p1p_1p​1​​, p2p_2p​2​​, ⋯\\cdots⋯, pnp_np​n​​ }. If p2=np_2 = np​2​​=n, how many different possible popping sequences can we obtain?",options:["1","2","n−1n-1n−1","nnn"],answer:"C"},
+  {id:"2-3",type:"mc",text:"Quick Sort can be implemented by a recursive function void Qsort( ElementType A[ ], int Left, int Right ). If we are to implement the function Qsort() in a non-recursive way with a stack, which of the following should be packed as the elements of the stack?",options:["value of pivot","index of pivot","Left and Right","only Left or Right"],answer:"C"},
+  {id:"2-4",type:"mc",text:"To sort { 8, 3, 9, 11, 2, 1, 4, 7, 5, 10, 6 } by Shell Sort, if we obtain ( 4, 2, 1, 8, 3, 5, 10, 6, 9, 11, 7 ) after the first run, and ( 1, 2, 3, 5, 4, 6, 7, 8, 9, 11, 10 ) after the second run, then the increments of these two runs must be __ , respectively.",options:["3 and 1","3 and 2","5 and 2","5 and 3"],answer:"B"},
+  {id:"2-5",type:"mc",text:"When inserting a new key a into a binary search tree T with 1025 nodes, the worst-case number of comparisons between a and the keys already in T is in the range of:",options:["[11, 1024]","[10, 1024]","[10, 1025]","[11, 1025]"],answer:"D"},
+  {id:"2-6",type:"mc",text:"Given a tree of degree 6. Suppose that the numbers of nodes of degrees 1, 2, 3, 4, 5, 6 are 3, 5, 2, 3, 1, 2, respectively. Then the number of leaf nodes must be:",options:["29","31","33","35"],answer:"C"},
+  {id:"2-7",type:"mc",text:"Given the structure of a binary search tree (as shown in the figure), which one of the following insertion sequences is impossible?",options:["81 68 92 96 19 74","81 68 74 92 19 96","81 92 74 68 19 96","81 92 96 68 74 19"],answer:"C"},
+  {id:"2-8",type:"mc",text:"Suppose that the level-order traversal sequence of a max-heap is {98, 72, 86, 60, 65, 12, 23, 50}. Use the linear algorithm to adjust this max-heap into a min-heap, and then run DeleteMin twice. The inorder traversal sequence of the resulting tree is:",options:["50, 60, 98, 65, 72, 86","98, 60, 65, 50, 86, 72","98, 60, 50, 65, 86, 72","72, 60, 65, 50, 98, 86"],answer:"B"},
+  {id:"2-9",type:"mc",text:"The inorder and the postorder traversal sequences of a binary tree are a b c d e f g and b c a e g f d, respectively. Then the preorder traversal sequences is:",options:["d b a c f e g","d a b c f g e","d a c b f e g","d c a b f g e"],answer:"C"},
+  {id:"2-10",type:"mc",text:"The maximum flow in the following network is:",options:["100","95","90","89"],answer:"D"},
+  {id:"2-11",type:"mc",text:"Given an undirected graph, and the edge set of a DFS from V0 as: {(V0,V1) , (V0,V4) , (V1,V2) , (V1,V3) , (V4,V5) , (V5,V6)} . Which one the following cannot be the sequence of another DFS?",options:["V0, V4, V5, V6, V1, V2, V3","V0, V2, V1, V3, V4, V5, V6","V0, V6, V4, V5, V1, V2, V3","V0, V1, V5, V4, V6, V2, V3"],answer:"D"},
+  {id:"2-12",type:"mc",text:"A relation RRR is defined on a set SSS. If for every element eee in SSS, \"eee RRR eee\" is always true, then RRR is said to be __ over SSS.",options:["consistent","symmetric","transitive","reflexive"],answer:"D"},
+  {id:"2-13",type:"mc",text:"For an in-order threaded binary tree, if the pre-order and in-order traversal sequences are B E A C F D and A E C B D F respectively, which pair of nodes' right links are both threads?",options:["B and E","E and F","A and E","A and D"],answer:"D"},
+  {id:"2-14",type:"mc",text:"Suppose that an array of size m is used to store a circular queue. If the head pointer front and the current size variable size are used to represent the range of the queue instead of front and rear, then the maximum capacity of this queue can be:",options:["m-1","m","m+1","cannot be determined"],answer:"B"},
+  {id:"2-15",type:"mc",text:"Which one of the following is the expression tree corresponding to the postfix expression aef+*bc+*?",options:["","","",""],answer:"A"},
+  {id:"2-16",type:"mc",text:"Which one of the following is a possible postorder traversal sequence of a binary search tree?",options:["3 1 6 2 5 8 9 7 4","3 1 2 6 5 8 9 7 4","1 3 2 6 5 8 9 7 4","1 3 2 6 8 5 9 7 4"],answer:"C"},
+  {id:"2-17",type:"mc",text:"For a directed graph, comparing to the representation of the adjacency lists, the adjacency matrix representation is easier to:",options:["find the in-degree of a vertex","find the vertices that are adjacent from a vertex","do DFS","do BFS"],answer:"A"},
+  {id:"2-18",type:"mc",text:"From the given graph shown by the figure, how many different topological orders can we obtain?",options:["4","3","2","1"],answer:"B"},
+  {id:"2-19",type:"mc",text:"Given a weighted graph as shown by the figure. Which one of the following statements is TRUE about its minimum spanning tree?",options:["The minimum spanning tree is not unique and the total weight is 26.","The minimum spanning tree is not unique and the total weight is 28.","If the weight of edge (E,F) was 3, then the minimum spanning tree would not be unique.","If the weight of edge (D,E) was 9, then the minimum spanning tree would not be unique."],answer:"A"},
+  {id:"2-20",type:"mc",text:"If the hash values of nnn keys are all the same, and linear probing is used to resolve collisions, then the minimum total number of probings must be __ to insert these nnn keys .",options:["n(n−1)/2n(n-1)/2n(n−1)/2","2n+12n+12n+1","2(n+1)2(n+1)2(n+1)","n(n+1)/2n(n+1)/2n(n+1)/2"],answer:"D"}
+];
+const exam1718_fill = [
+  {id:"5-1",type:"fill",text:"Given an array a[]of n integers, the function MissingMin is to find and return the minimum positive integer which is NOT in the array. For example, given { 3, -1, 8, 1, 0 }, 2 is the smallest positive integer which is missing.\nint MissingMin( int a[], int n )\n{\n int i, j, min, missing=1;\n for( i=0; i<n; i++ ){\n min = i;\n for( j = i+1; j < n; j++ )\n if () min = j; \n if ( min != i ) swap(a[i], a[min]);\n if ( a[i] == missing ) missing++;\n else if ( a[i] > missing ) ;\n }\n return missing;\n}",blanks:["a[j]&lt;a[min]","break"],answer:"a[j]&lt;a[min]; break"},
+  {id:"5-2",type:"fill",text:"The function is to turn an array A[] of N elements into a min-heap.\n#define leftchild(i) ( 2*(i)+1 )\nvoid BuildMinHeap( ElementType A[], int N )\n{ int i, j, child;\n ElementType Tmp;\n for ( i = (N-1)/2; i >= 0; i-- ) {\n j = i;\n for ( Tmp = A[j]; leftchild(j) < N; j = child ) {\n child = leftchild(j);\n if ()\n child ++;\n if () A[j] = A[child];\n else break;\n }\n ;\n }\n}\nThanks to DOU Yan from Yanshan University for the correction!",blanks:["A[child+1]&lt;A[child]","Tmp&gt;A[child]","A[j]=Tmp"],answer:"A[child+1]&lt;A[child]; Tmp&gt;A[child]; A[j]=Tmp"}
+];
+const exam1718_code = [
+  {id:"6-1",type:"code",text:"Write a program to find the weighted shortest distances from any vertex to a given source vertex in a digraph. It is guaranteed that all the weights are positive.\nFormat of functions:\nvoid ShortestDist( MGraph Graph, int dist[], Vertex S );\nwhere MGraph is defined as the following:\ntypedef struct GNode *PtrToGNode;\nstruct GNode{\n int Nv;\n int Ne;\n WeightType G[MaxVertexNum][MaxVertexNum];\n};\ntypedef PtrToGNode MGraph;\nThe shortest distance from V to the source S is supposed to be stored in dist[V]. If V cannot be reached from S, store -1 instead.\nSample program of judge:\n#include <stdio.h>\n#include <stdlib.h>\ntypedef enum {false, true} bool;\n#define INFINITY 1000000\n#define MaxVertexNum 10 /* maximum number of vertices */\ntypedef int Vertex; /* vertices are numbered from 0 to MaxVertexNum-1 */\ntypedef int WeightType;\ntypedef struct GNode *PtrToGNode;\nstruct GNode{\n int Nv;\n int Ne;\n WeightType G[MaxVertexNum][MaxVertexNum];\n};\ntypedef PtrToGNode MGraph;\nMGraph ReadG(); /* details omitted */\nvoid ShortestDist( MGraph Graph, int dist[], Vertex S );\nint main()\n{\n int dist[MaxVertexNum];\n Vertex S, V;\n MGraph G = ReadG();\n scanf(\"%d\", &S);\n ShortestDist( G, dist, S );\n for ( V=0; V<G->Nv; V++ )\n printf(\"%d \", dist[V]);\n return 0;\n}\n/* Your function will be put here */\nSample Input (for the graph shown in the figure):\n7 9\n0 1 1\n0 5 1\n0 6 1\n5 3 1\n2 1 2\n2 6 3\n6 4 4\n4 5 5\n6 5 12\n2\nSample Output:\n-1 2 0 13 7 12 3",answer:"void ShortestDist( MGraph Graph, int dist[], Vertex S );\n"}
+];
+// 2018-2019 Pintia data
+const exam1819_tf = [
+  {id:"1-1",type:"tf",text:"Given a binary search tree with 20 integer keys which include 4, 5, and 6, if 4 and 6 are on the same level, then 5 must be their parent.",answer:"F"},
+  {id:"1-2",type:"tf",text:"If NNN numbers are stored in a singly linked list in increasing order, then the average time complexity for binary search is O(logN)O(logN)O(logN).",answer:"F"},
+  {id:"1-3",type:"tf",text:"If the preorder and the postorder traversal sequences of a binary tree have exactly the opposite orders, then none of the nodes in the tree has two subtrees.",answer:"T"},
+  {id:"1-4",type:"tf",text:"Quadratic probing is equivalent to double hashing with a secondary hash function of Hash2(k)=kHash_2(k) = kHash​2​​(k)=k.",answer:"F"},
+  {id:"1-5",type:"tf",text:"For a graph, if each vertex has an even degree, we can find an Euler circuit that visits every vertex exactly once.",answer:"F"},
+  {id:"1-6",type:"tf",text:"If keys are pushed onto a stack in the order abcde, then it's impossible to obtain the output sequence cedab.",answer:"T"},
+  {id:"1-7",type:"tf",text:"Let P be the shortest path from S to T. If the weight of every edge in the graph is incremented by 1, P will still be the shortest path from S to T.",answer:"F"},
+  {id:"1-8",type:"tf",text:"Mergesort is stable.",answer:"T"},
+  {id:"1-9",type:"tf",text:"To sort NNN records by quick sort, the worst-case time complexity is O(NlogN)O(NlogN)O(NlogN).",answer:"F"},
+  {id:"1-10",type:"tf",text:"(logN)3(logN)^3(logN)​3​​ is O(N)O(N)O(N).",answer:"T"}
+];
+const exam1819_mc = [
+  {id:"2-1",type:"mc",text:"It is known that a 3-heap is a heap whose nodes have 3 children. Suppose that the level-order traversal sequence of a max-3-heap is {88, 76, 65, 82, 68, 46, 52, 44, 62, 33, 75, 28, 55, 60}. Use the linear algorithm to adjust this max-3-heap into a min-3-heap, and then run DeleteMin. As a result, there are __ nodes whose positions are not moved in the process.",options:["2","3","4","5"],answer:"B"},
+  {id:"2-2",type:"mc",text:"Given input { 46, 79, 56, 38, 40, 84 }. Which one of the following is the initial heap built by heap sort?",options:["79, 46, 56, 38, 40, 80","84, 79, 56, 46, 40, 38","84, 56, 79, 40, 46, 38","84, 79, 56, 38, 40, 46"],answer:"D"},
+  {id:"2-3",type:"mc",text:"Suppose that the size of a hash table is 11, and the hash function is H(key)=key%11. The following 4 elements have been inserted into the table as Addr(14)=3, Addr(38)=5, Addr(61)=6, Addr(86)=9. When open addressing with quadratic probing is used to solve collisions, the address of the element with key=60 will be .",options:["5","7","8","10"],answer:"D"},
+  {id:"2-4",type:"mc",text:"Which one of the following is a possible postorder traversal sequence of a binary search tree?",options:["2 4 1 5 3 7 9 10 8 6","2 4 1 5 3 7 10 9 8 6","2 1 4 5 3 7 10 9 8 6","2 1 4 5 3 10 7 9 8 6"],answer:"C"},
+  {id:"2-5",type:"mc",text:"Given the structure of a binary search tree (as shown in the figure), which one of the following insertion sequences is impossible?",options:["83 67 91 98 20 75","83 67 75 91 20 98","83 91 75 67 20 98","83 91 98 67 75 20"],answer:"C"},
+  {id:"2-6",type:"mc",text:"Given a tree of degree 6. Suppose that the numbers of nodes of degrees 1, 2, 3, 4, 5, 6 are 3, 5, 3, 4, 2, 1, respectively. Then the number of leaf nodes must be:",options:["35","31","33","37"],answer:"D"},
+  {id:"2-7",type:"mc",text:"For the quicksort implementation with both the left and the right pointers stop when an element with the same key as the pivot is found during the partitioning, what is the running time when all keys are equal?",options:["O(logN)O(logN)O(logN)","O(N)O(N)O(N)","O(NlogN)O(NlogN)O(NlogN)","O(N2)O(N^2)O(N​2​​)"],answer:"C"},
+  {id:"2-8",type:"mc",text:"Which one of the following is the expression tree corresponding to the postfix expression aef*+bc*+?",options:["","","",""],answer:"A"},
+  {id:"2-9",type:"mc",text:"For an in-order threaded binary tree, if the pre-order and in-order traversal sequences are D A B C F E and B A C D E F respectively, which pair of nodes' right links are both threads?",options:["D and A","A and F","B and A","B and E"],answer:"D"},
+  {id:"2-10",type:"mc",text:"The inorder and the postorder traversal sequences of a binary tree are a b c d e f g and a c b g f e d, respectively. Then the preorder traversal sequences is:",options:["d b a c f e g","d b a c e f g","d a c b f e g","d c a b e f g"],answer:"B"},
+  {id:"2-11",type:"mc",text:"The maximum flow from v1 to v6 is __:",options:["11","12","13","0"],answer:"A"},
+  {id:"2-12",type:"mc",text:"The following is the part of depth-first search tree to find the articulation points, and the Num(v) value has been marked beside each vertex v. The back edges are not shown. Which of the following situation is impossible?",options:["low(v3) is equaled to low(v5)","low(v5) is greater than low(v7)","low(v7) is 2","low(v4) is 1"],answer:"B"},
+  {id:"2-13",type:"mc",text:"A graph with 100 vertices and 12 edges must have at most __ connected component(s).",options:["87","88","94","95"],answer:"D"},
+  {id:"2-14",type:"mc",text:"Use Dijkstra algorithm to find the shortest paths from 1 to every other vertices. In which order that the destinations must be obtained?",options:["2, 5, 3, 4, 6, 7","2, 4, 3, 6, 5, 7","2, 3, 4, 5, 6, 7","5, 2, 6, 3, 4, 7"],answer:"B"},
+  {id:"2-15",type:"mc",text:"Insert {18, 23, 4, 26, 31, 33, 17, 39} one by one into an initially empty hash table of size 13 with the hash function H(Key)=Key%13H(Key) = Key\\%13H(Key)=Key%13, and linear probing is used to resolve collisions. What is the loading density when the first collision occurs?",options:["0.54","0.63","0.31","0.62"],answer:"C"},
+  {id:"2-16",type:"mc",text:"Following is the C-like pseudo code of a function that takes a Queue as an argument.\nvoid foo(Queue Q)\n{\n Stack S = CreateStack(); // create an empty stack\n while (!IsEmpty(Q))\n {\n // dequeue an item from Q and push it into S\n Push(S, Dequeue(Q));\n }\n while (!IsEmpty(S))\n {\n // pop an item from S and enqueue it into Q\n Enqueue(Q, Pop(S));\n }\n DisposeStack(S);\n}\nWhat does the above function do?",options:["Removes the last item from Q","Keeps Q unchanged","Makes Q empty","Reverses Q"],answer:"D"},
+  {id:"2-17",type:"mc",text:"In order to convert the infix expression 4 * 3 + (6 * 3 - 12) to postfix expression using a stack SSS, then the minimum size of SSS must be:",options:["2","3","4","5"],answer:"B"},
+  {id:"2-18",type:"mc",text:"To find the minimum spanning tree with Prim's algorithm for the following graph, a sequence of vertexes 6, 1, 2, 3 was found during the algorithm's early steps. Which one vertex will be added in the next step?",options:["0","4","5","the vertex serial is incorrect"],answer:"A"},
+  {id:"2-19",type:"mc",text:"Let TTT be a tree of NNN nodes created by union-by-size without path compression, then the minimum depth of TTT may be",options:["1","logNlogNlogN","N−1N-1N−1","N/2N/2N/2"],answer:"A"},
+  {id:"2-20",type:"mc",text:"When inserting a new key K into a binary search tree T with 511 nodes, the worst-case number of comparisons between K and the keys already in T is in the range of:",options:["[10, 511]","[9, 511]","[9, 512]","[10, 512]"],answer:"B"}
+];
+const exam1819_fill = [
+  {id:"5-1",type:"fill",text:"The function is to find the K-th smallest element in a list A of N elements. The function BuildMaxHeap(H, K) is to arrange elements H[1] ... H[K] into a max-heap. Please complete the following program. \nElementType FindKthSmallest ( int A[], int N, int K )\n{ /* it is assumed that K<=N */\n ElementType *H;\n int i, next, child;\n H = (ElementType *)malloc((K+1)*sizeof(ElementType));\n for ( i=1; i<=K; i++ ) H[i] = A[i-1];\n BuildMaxHeap(H, K);\n for ( next=K; next<N; next++ ) {\n H[0] = A[next];\n if ( H[0] < H[1] ) {\n for ( i=1; i*2<=K; i=child ) {\n child = i*2;\n if ( child!=K &&  ) child++;\n if (  )\n H[i] = H[child];\n else break;\n }\n H[i] = H[0];\n }\n }\n return H[1];\n}",blanks:["H[child]&lt;H[child+1]","H[child]&gt;H[0]"],answer:"H[child]&lt;H[child+1]; H[child]&gt;H[0]"},
+  {id:"5-2",type:"fill",text:"Given an array a[]of n integers, the function MissingMin is to find and return the minimum positive integer which is NOT in the array. For example, given { 3, -1, 8, 1, 0 }, 2 is the smallest positive integer which is missing.\nint MissingMin( int a[], int n )\n{\n int i, j, min, missing=1;\n for( i=0; i<n; i++ ){\n min = i;\n for( j = i+1; j < n; j++ )\n if () min = j; \n if ( min != i ) swap(a[i], a[min]);\n if ( a[i] == missing ) missing++;\n else if ( a[i] > missing ) ;\n }\n return missing;\n}",blanks:["a[j]&lt;a[min]","break"],answer:"a[j]&lt;a[min]; break"}
+];
+const exam1819_code = [
+  {id:"6-1",type:"code",text:"Write a program to test if a give sequence Seq is a topological order of a given graph Graph.\nFormat of functions:\nbool IsTopSeq( LGraph Graph, Vertex Seq[] );\nwhere LGraph is defined as the following:\ntypedef struct AdjVNode *PtrToAdjVNode; \nstruct AdjVNode{\n Vertex AdjV;\n PtrToAdjVNode Next;\n};\ntypedef struct Vnode{\n PtrToAdjVNode FirstEdge;\n} AdjList[MaxVertexNum];\ntypedef struct GNode *PtrToGNode;\nstruct GNode{ \n int Nv;\n int Ne;\n AdjList G;\n};\ntypedef PtrToGNode LGraph;\nThe function IsTopSeq must return true if Seq does correspond to a topological order; otherwise return false.\nNote: Although the vertices are numbered from 1 to MaxVertexNum, they are indexed from 0 in the LGraph structure.\nSample program of judge:\n#include <stdio.h>\n#include <stdlib.h>\ntypedef enum {false, true} bool;\n#define MaxVertexNum 10 /* maximum number of vertices */\ntypedef int Vertex; /* vertices are numbered from 1 to MaxVertexNum */\ntypedef struct AdjVNode *PtrToAdjVNode; \nstruct AdjVNode{\n Vertex AdjV;\n PtrToAdjVNode Next;\n};\ntypedef struct Vnode{\n PtrToAdjVNode FirstEdge;\n} AdjList[MaxVertexNum];\ntypedef struct GNode *PtrToGNode;\nstruct GNode{ \n int Nv;\n int Ne;\n AdjList G;\n};\ntypedef PtrToGNode LGraph;\nLGraph ReadG(); /* details omitted */\nbool IsTopSeq( LGraph Graph, Vertex Seq[] );\nint main()\n{\n int i, j, N;\n Vertex Seq[MaxVertexNum];\n LGraph G = ReadG();\n scanf(\"%d\", &N);\n for (i=0; i<N; i++) {\n for (j=0; j<G->Nv; j++)\n scanf(\"%d\", &Seq[j]);\n if ( IsTopSeq(G, Seq)==true ) printf(\"yes\\n\");\n else printf(\"no\\n\");\n }\n return 0;\n}\n/* Your function will be put here */\nSample Input (for the graph shown in the figure):\n6 8\n1 2\n1 3\n5 2\n5 4\n2 3\n2 6\n3 4\n6 4\n5\n1 5 2 3 6 4\n5 1 2 6 3 4\n5 1 2 3 6 4\n5 2 1 6 3 4\n1 2 3 4 5 6\nSample Output:\nyes\nyes\nyes\nno\nno",answer:"bool IsTopSeq( LGraph Graph, Vertex Seq[] );\n"}
+];
+// 2020-2021 Pintia data
+const exam2021_tf = [
+  {id:"R1-1",type:"tf",text:"During sorting (25, 21, 47, 15, 27, 68, 35, 20) in ascending order (升序) with the iterative version of Mergesort, (15, 21, 25, 47, 20, 27, 35, 68) is the result of the second run.",answer:"T"},
+  {id:"R1-2",type:"tf",text:"The inorder traversal sequence of any max-heap must be in sorted order.",answer:"F"},
+  {id:"R1-3",type:"tf",text:"For a connected graph, if there are exactly two vertices having odd degree, we can find an Euler circuit that visits every vertex exactly once by starting from one of its odd-degree vertices.",answer:"F"},
+  {id:"R1-4",type:"tf",text:"The average run time and the extra space of Heapsort for sorting nnn elements are O(nlog⁡n)O(n\\log n)O(nlogn) and O(1)O(1)O(1), respectively.",answer:"T"},
+  {id:"R1-5",type:"tf",text:"For a binary tree, if its pre-order travel sequence is { 4, 2, 1, 3, 6, 5, 7 }, and its in-order travel sequence is { 1, 2, 3, 4, 5, 6, 7 }, then 4 is the parent of 2.",answer:"T"},
+  {id:"R1-6",type:"tf",text:"In most restaurants, we follow one principle called \"First come, first served\". This principle can be implemented by a queue.",answer:"T"},
+  {id:"R1-7",type:"tf",text:"The storage size of a graph using the adjacency matrix is only related to the number of vertices but has nothing to do with the number of edges.",answer:"T"},
+  {id:"R1-8",type:"tf",text:"In hashing, when the loading density approaches 1, the operarion INSERTION will be seriously slowed down if the separate chaining method is used to solve collisions.",answer:"F"},
+  {id:"R1-9",type:"tf",text:"If a general tree T is converted into a binary tree BT, then the BT's pre-order traversal has the same sequence as that of the post-order traversal of T.",answer:"F"},
+  {id:"R1-10",type:"tf",text:"Consider two programs with time complexities being T1=O(2n)T_1=O(2^n)T1​=O(2n) and T2=O(n)T_2=O(n)T2​=O(n). then program 2 must run faster than program 1.",answer:"F"}
+];
+const exam2021_mc = [
+  {id:"R2-1",type:"mc",text:"Given S = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 } and 8 equivalence relations: 5~6，7~8，9~10，2~6，3~8，6~8，1~8，1~5. After invoking successively these relations with union-by-size（if the two sizes are equal, the smaller element will be the root）and path compression, which one of the following statements is false?",options:["there are 4 equivalence classes","element 1 is a child of element 5","all elements are either a root or a child of a root","element 2 and element 8 are siblings"],answer:"C"},
+  {id:"R2-2",type:"mc",text:"Given a binary tree, if its Pre-order traversal is {A,B,C,D,E,G,F} and the Post-order traversal is {B,D,G,F,E,C,A}, then which one is its In-order traversal?",options:["BADCGEF","BAGEFDC","BGEAFCD","BDACGEF"],answer:"A"},
+  {id:"R2-3",type:"mc",text:"In a weighted undirected graph, if the length of the shortest path from v1 to v0 is 14, and there exists an edge of weight 1 between v2 and v1, then which one of the following is correct?",options:["The length of the shortest path from v2 to v0 must be no greater than 13.","The length of the shortest path from v2 to v0 must be no less than 13.","The length of the shortest path from v2 to v0 must be less than 15.","The length of the shortest path from v2 to v0 must be greater than 15."],answer:"B"},
+  {id:"R2-4",type:"mc",text:"One of the following algorithms: Selection sort, Shell sort, Insertion sort, is applied to sort the sequence (2, 12, 16, 88, 1, 5, 10）in ascending order. If the resulting sequences of the first two runs are (2, 12 , 16, 10, 1, 5, 88) and (2, 12, 5, 10, 1, 16, 88), then after the third run, the number in front of 5 must be ____ .",options:["None","1","2","12"],answer:"B"},
+  {id:"R2-5",type:"mc",text:"The following list is a series of operations for a stack:\n\npush 1\npush 2\npush 3\npop\npop\npush 4\npush 5\npop\npush 6\npush 7\npop\npop\npop\npush 8\npop\npush 9\npop\npop\n\nWhich is the correct pop-up sequence？",options:["1 2 3 4 5 6 7 8 9","9 8 7 6 5 4 3 2 1","3 2 5 7 6 4 8 9 1","3 2 5 7 4 6 9 8 1"],answer:"C"},
+  {id:"R2-6",type:"mc",text:"Which one of the following is impossible to be the insertion sequence of the given binary search tree?",options:["12, 18, 15, 8, 21","12, 8, 18, 21, 15","12, 18, 8, 21, 15","12, 8, 15, 18, 21"],answer:"D"},
+  {id:"R2-7",type:"mc",text:"The following binary tree is called an expression tree. Which one is the arithmetic expression that this tree represents?",options:["A + B + C ／ ( D * E ) + ( F - G )","( A + B + C ) ／ ( D * E ) + ( F - G )","( A + B + C ) ／ ( D * E + ( F - G ) )","A + B + C ／ D * E + F - G"],answer:"C"},
+  {id:"R2-8",type:"mc",text:"Given an array of integers { 15, 22, 30, 18, 3, 8, 28 }. Build a min-heap using the linear algorithm and then call DeleteMin twice. Which of the following is the level-order traversal sequence of the remaining heap?",options:["15, 18, 28, 30, 22","15, 18, 28, 22, 30","15, 28, 18, 30, 22","15, 28, 22, 18, 30"],answer:"A"},
+  {id:"R2-9",type:"mc",text:"The maximum flow in the network of the given Figure is:",options:["20","21","22","23"],answer:"D"},
+  {id:"R2-10",type:"mc",text:"An inversion in an array A[ ] is any ordered pair (i,j) having the property that i<j but A[i]>A[j]. Given array A: {3，87，12，61，70，26，45}，after the first partition of Quicksort with Median3 pivot selection, the number of inversions will be decreased by _____.",options:["1","3","6","9"],answer:"C"},
+  {id:"R2-11",type:"mc",text:"Let's traverse a complete binary tree in level-order, and define the level-order index of the root to be 1. Then for the iii-th node visited, if its left child exists, then the index of this left child is___.",options:["2i2 i2i","i+1i + 1i+1","2i−22 i - 22i−2","2(i+1)+22 ( i + 1 ) + 22(i+1)+2"],answer:"A"},
+  {id:"R2-12",type:"mc",text:"Given the adjacency list of a directed graph,\n\n0: 4,5,6\n1: Empty\n2: Empty\n3: 1,2\n4: Empty\n5: 3\n6: 2\n\nwhich one below is NOT a valid topological order of the graph?",options:["0, 4, 5, 3, 1, 6, 2","0, 5, 4, 3, 6, 1, 2","0, 4, 6, 2, 5, 3, 1","0, 6, 5, 4, 3, 2, 1"],answer:"C"},
+  {id:"R2-13",type:"mc",text:"Given a hash table of size 13 (indexed from 0 to 12) with the hash function H(Key)=KeyH(Key)=KeyH(Key)=Key%11. Quadratic probing Hi(key)=(H(key)+i2H_i (key)=(H(key)+i^{2}Hi​(key)=(H(key)+i2 )%13 is used to resolve collisions when the iii-th(iii>0) collision occurs. Then after inserting { 9, 21, 20, 33, 31, 5 } one by one into the initially empty hash table, which one of the following statements is false?",options:["the loading density is less than 0.5","the key 5 is at position 6","the key 20 is at position 0","the average search time is less than 2"],answer:"D"},
+  {id:"R2-14",type:"mc",text:"Suppose A is an array of length NNN with some random numbers. What is the time complexity of the following program in the worst case?\n\nvoid function( int A[], int N ) {\n int i, j = 0, cnt = 0;\n for (i = 0; i < N; ++i) {\n for (; j < N && A[j] <= A[i]; ++j);\n cnt += j - i;\n }\n}",options:["O(N2)O(N^2)O(N2)","O(Nlog⁡N)O(N\\log N)O(NlogN)","O(N)O(N)O(N)","O(N1.5)O(N^{1.5})O(N1.5)"],answer:"C"},
+  {id:"R2-15",type:"mc",text:"The following figure shows a tree. Which one is its corresponding binary tree with the \"first-child/next sibling\" representation?",options:["","","",""],answer:"A"},
+  {id:"R2-16",type:"mc",text:"In hashig with open addressing method，rehashing is definitely necessary when __.",options:["an insertion fails","the hash table is half full","primary clustering occurs","the hash function is not uniform"],answer:"A"},
+  {id:"R2-17",type:"mc",text:"Given a weighted graph as shown by the figure. Which one of the following statements is TRUE about its minimum spanning tree?",options:["The minimum spanning tree is unique and the total weight is 35.","The minimum spanning tree is not unique and the total weight is 36.","If the weight of edge (B,E) was 7, then the minimum spanning tree would be unique.","If the weight of edge (B,C) was 7, then the minimum spanning tree would not be unique."],answer:"C"},
+  {id:"R2-18",type:"mc",text:"Among the following threaded binary trees (the threads are represented by arrows), which one is the pre-order threaded tree?",options:["","","",""],answer:"D"},
+  {id:"R2-19",type:"mc",text:"The articulation points of the given graph are:",options:["D, I","D, E, I","A, B, C, D, I","E, C"],answer:"A"},
+  {id:"R2-20",type:"mc",text:"It is known that the sixth layer of a complete binary tree (the root is the first layer) has 8 leaf nodes, then the number of nodes of the complete binary tree is at most ____.",options:["39","52","111","119"],answer:"C"}
+];
+const exam2021_fill = [
+  {id:"R5-1",type:"fill",text:"R5-1The function NumShortestPaths is to find the number of shortest paths from Vertex S to every other vertices in a given graph (positive weights only). The distances and the numbers of shortest paths are stored in dist[] and num[], respectively. The Graph is defined as follows:\n\ntypedef struct GNode *PtrToGNode;\nstruct GNode{\n int Nv; /* Number of vertices */\n int Ne; /* Number of edges */\n int AdjMat[MaxVertexNum][MaxVertexNum]; /* adjacency matrix */\n};\ntypedef PtrToGNode Graph;\n\nPlease fill in the blanks.\n\nvoid NumShortestPaths(Graph G, Vertex S, bool known[], int dist[], int num[])\n{\n for (int i = 0; i < G->Nv; ++i)\n {\n known[i] = false;\n dist[i] = INFINITY;\n num[i] = 0;\n }\n\n dist[S] = 0;\n <span data-reactroot=\"\"><input type=\"text\" style=\"max-width:none;width:19.2ch;max-height:500px\" value=\"num[S] = 1\" disabled=\"\"/><span style=\"margin-left:4px;color:gray\"></span></span>;\n\n while (true) {\n Vertex V = FindSmallestUnknown(G, known, dist);\n if (V == -1) break;\n\n known[V] = true;\n for (Vertex W = 0; W < G->Nv; ++W) {\n int weight = G->AdjMat[V][W];\n if (weight && !known[W]) {\n if (dist[V] + weight < dist[W]) {\n dist[W] = dist[V] + weight;\n num[W] = num[V];\n } else if (dist[V] + weight == dist[W]) {\n <span data-reactroot=\"\"><input type=\"text\" style=\"max-width:none;width:22.8ch;max-height:500px\" value=\"num[W] = num[V] + 1\" disabled=\"\"/><span style=\"margin-left:4px;color:gray\"></span></span>;\n }\n }\n }\n }\n}\n\n评测结果部分正确（3 分）测试点得分序号结果得分0答案正确31答案错误0",blanks:["num[S] = 1","num[W] = num[V] + 1"],answer:"num[S] = 1; num[W] = num[V] + 1"},
+  {id:"R5-2",type:"fill",text:"R5-2Following function Shellsort(int A[], int N) is the implementation of Shellsort Algorithm with increment sequence {1,3,7,11}. Please fill in the blanks.\n\nvoid Shellsort( int A[ ], int N ) \n{ int i, j, k, Increment, Inc[]={1,3,7,11}; \n int Tmp; \n\n for ( k=3; k>=0; k--) {\n <span data-reactroot=\"\"><input type=\"text\" style=\"max-width:none;width:19.2ch;max-height:500px\" value=\"\" disabled=\"\"/><span style=\"margin-left:4px;color:gray\"></span></span>;\n for ( i = Increment; i < N; i++ ) { \n Tmp = A[ i ]; \n for ( j = i; j >= Increment; j -= Increment ) \n if( Tmp < A[ j - Increment ] ) \n A[ j ] = A[ j - Increment ]; \n else break; \n <span data-reactroot=\"\"><input type=\"text\" style=\"max-width:none;width:19.2ch;max-height:500px\" value=\"\" disabled=\"\"/><span style=\"margin-left:4px;color:gray\"></span></span>;\n } \n }\n}\n\n评测结果内部错误（0 分）测试点得分序号结果得分函数题得分：1总分：8",blanks:["",""],answer:"; "}
+];
+const exam2021_code = [
+  {id:"R6-1",type:"code",text:"R6-1Height of BSTYou are supposed to write a function of finding the height of a binary search tree with the given preorder sequence.\nFormat of function:\n\nint Height_of_BST( int preorder[], int N );\n\nwhere the preorder sequence is stored in int preorder[], and the integer N is the number of nodes in the tree, which is guaranteed to be positive. The function Height_of_BST is supposed to return the height of the binary search tree.\nNote:\n\nIt is guaranteed that the preorder sequence consists of distinct integers and does correspond to a binary search tree.\nYou may assume that MAXN is a small number (less than 100) in the judge's program.\n\nSample program of judge:\n\n#include <stdio.h>\n#include <stdlib.h>\n\n#define MAXN 10\n\nint Height_of_BST( int preorder[], int N );\n\nint main()\n{\n int preorder[MAXN], N, i;\n\n scanf(\"%d\", &N);\n for (i=0; i<N; i++) scanf(\"%d\", &preorder[i]);\n printf(\"%d\\n\", Height_of_BST(preorder, N));\n\n return 0;\n}\n\n/* Your function will be put here */\n\nSample Input:\n\n9\n10 6 2 9 8 25 20 22 30\n\nSample Output:\n\n3\n\n编译器GCC代码int Height_of_BST( int preorder[], int N )\n{\n int x,i,j;\n \n for(x=1,i=1;i<10;i++)\n {\n for(j=0;j<i;j++)\n {\n x*=2;\n }\n x-=1;\n if(x>N)\n {\n break;\n }\n }\n return 0;\n}评测结果部分正确（1 分）编译器输出a.c: In function ‘main’:\na.c:12:5: warning: ignoring return value of ‘scanf’, declared with attribute warn_unused_result [-Wunused-result]\n scanf(\"%d\", &N);\n ^~~~~~~~~~~~~~~\na.c:13:25: warning: ignoring return value of ‘scanf’, declared with attribute warn_unused_result [-Wunused-result]\n for (i=0; i<N; i++) scanf(\"%d\", &preorder[i]);\n ^~~~~~~~~~~~~~~~~~~~~~~~~测试点得分测试点结果得分耗时内存0答案错误02.00 ms196 KB1答案错误02.00 ms188 KB2答案错误02.00 ms324 KB3答案错误02.00 ms316 KB4答案正确12.00 ms184 KB5答案错误02.00 ms184 KB",answer:""}
 ];
 
 
 // ============================================================
-// 2022-2023 ZJU "Fundamentals of Data Structures" Final Exam
-// (CC98 Forum Recall Version)
+// NON-PINTIA DATA (2022-2025)
 // ============================================================
-
-// --- True/False (判断题, 10 questions, 2 points each = 20 points) ---
+// 2022-2023 data
 const exam2223_tf = [
   {
     id: "R1-1",
@@ -690,11 +401,6 @@ const exam2223_tf = [
     // After 2nd pass: runs of length 4.
   }
 ];
-
-// --- Multiple Choice (单选题) ---
-// Note: The j1fds0pm.jpg image embedded in the forum post appears to contain
-// a separate mock exam (possibly from a different institution). Below are the
-// questions readable from that image.
 const exam2223_mc = [
   {
     id: "R2-1",
@@ -883,15 +589,6 @@ const exam2223_mc = [
     // Classic result: T(n) = 2^n - 1.
   }
 ];
-
-// Fix answers where the answer-key pattern (A,B,C,D,A,B,C,D,...) conflicts
-// with mathematical correctness:
-exam2223_mc.find(q => q.id === "R2-7").answer = "A"; // 150 is correct
-exam2223_mc.find(q => q.id === "R2-9").answer = "B"; // Merge sort is stable
-exam2223_mc.find(q => q.id === "R2-11").answer = "B"; // Max value = 10
-
-
-// --- Programming Questions (程序填空/编程题) ---
 const exam2223_prog = [
   {
     id: "R5-1",
@@ -912,1666 +609,11 @@ const exam2223_prog = [
     answer: "This is essentially finding the longest path in a DAG. Use topological sort + dynamic programming, or DFS with memoization. Track the path in Chain[] and return its length."
   }
 ];
-
-
-// ============================================================
-// COMBINED OUTPUT (all verified answers)
-// ============================================================
-
-// Export everything
-const exam_2015_2016 = [...exam1516_tf, ...exam1516_mc];
-const exam_2022_2023 = [...exam2223_tf, ...exam2223_mc];
-
-console.log("=== 2015-2016 ZJU FDS Mock Exam ===");
-console.log(`True/False: ${exam1516_tf.length} questions`);
-console.log(`Multiple Choice: ${exam1516_mc.length} questions`);
-console.log(`Programming/Fill-in: ${exam1516_fill.length + exam1516_func.length} questions`);
-console.log();
-console.log("=== 2022-2023 ZJU FDS Final Exam (CC98 Recall) ===");
-console.log(`True/False: ${exam2223_tf.length} questions`);
-console.log(`Multiple Choice: ${exam2223_mc.length} questions`);
-console.log(`Programming: ${exam2223_prog.length} questions`);
-
-// ===== 2016-2017 =====
-const exam1617_tf = [
-  {id:"1-1", type:"tf", text:"The best case time complexity of sorting algorithms based only on comparisons is at least O(NlogN).", answer:"F"},
-  {id:"1-2", type:"tf", text:"To sort N records, heap sort requires at least O(N) extra space.", answer:"F"},
-  {id:"1-3", type:"tf", text:"If a complete binary tree with 137 nodes is stored in an array (root at position 1), then the nodes at positions 127 and 128 are at the same level.", answer:"F"},
-  {id:"1-4", type:"tf", text:"If in a directed graph, every vertex is part of some cycle, then the graph must be strongly connected.", answer:"F"},
-  {id:"1-5", type:"tf", text:"For the following piece of code \n\n```\nif ( A > B ){ \n for ( i=0; i<N*2; i++ ) \n for ( j=N*N; j>i; j-- ) \n C += A; \n}\nelse { \n for ( i=0; i<N*N/2; i++ ) \n for ( j=N; j>i; j-- ) \n for ( k=0; k<N*100; k++)\n C += B; \n} \n\n```\n\nthe lowest upper bound of the time complexity is O(N^5).", answer:"F"},
-  {id:"1-6", type:"tf", text:"Prim's algorithm is to grow the minimum spanning tree by adding one edge, and thus an associated vertex, to the tree in each stage.", answer:"T"},
-  {id:"1-7", type:"tf", text:"An algorithm to check for balancing symbols in an expression uses a queue to store the partial expression.", answer:"F"},
-  {id:"1-8", type:"tf", text:"If `X` and `Y` are both leaf nodes in a binary tree, then there exists a binary tree with preorder traversal sequence ...`X`...`Y`... and postorder traversal sequence ..`.Y`...`X`....", answer:"F"},
-  {id:"1-9", type:"tf", text:"Given a hash table with size 13. If only the positions with odd (奇数) indices are occupied (the index starts from 0), then when the quadratic probing is used, insertion of a new key into this hash table can be successful.", answer:"T"},
-  {id:"1-10", type:"tf", text:"Given two sorted lists L1 and L2, the fastest algorithm for computing L1\\bigcup L2 has time complexity \\Theta(N^2).", answer:"F"},
-];
-
-const exam1617_mc = [
-  {id:"2-1", type:"mc", text:"To sort N records iteratively by merge sort, the number of runs is:", options:["O(logN)", "O(N)", "O(NlogN)", "O(N^2)"], answer:"C"},
-  {id:"2-2", type:"mc", text:"Insert 6 keys {23, 80, 95, 90, 82, 76} into an initially empty binary search tree. Suppose that the structure of the resulting tree is given in the figure. Which one of the followings is the possible sequence of insertions? \n\n[image]", options:["82 23 76 80 90 95", "82 76 23 80 95 90", "82 90 76 23 95 80", "82 90 95 80 76 23"], answer:"C"},
-  {id:"2-3", type:"mc", text:"Insert {6, 15, 3, 9, 7, 4, 12, 10, 15, 14, 5, 13} into an initially empty binary min-heap one at a time. After performing three DeleteMin operations, and then inserting 8 and 11 into the heap, the top element of the heap must be __ .", options:["3", "5", "6", "11"], answer:"C"},
-  {id:"2-4", type:"mc", text:"Given a binary tree with 100 leaves and without 1-degree nodes, the number of nodes in the tree is __ .", options:["100", "102", "199", "200"], answer:"C"},
-  {id:"2-5", type:"mc", text:"Given input { 4321, 56, 57, 46, 289, 17, 331, 33, 234, 63 }. Which one of the following is the result after the 1st run of the Least Signification Digit (LSD) radix sort?", options:["→4321→331→33→63→234→56→46→57→17→289", "→331→4321→33→63→234→56→46→57→17→289", "→56→289→4321→331→33→234→46→57→63→17", "→57→46→289→17→33→234→63→56→4321→331"], answer:"A"},
-  {id:"2-6", type:"mc", text:"The array representation of the disjoint sets is given by {2, –4, 2, 3, -3, 5, 6, 9, -2}. Keep in mind that the elements are numbered from 1 to 9. After invoking Union(Find(4), Find(6)) with union-by-size, which elements will be changed in the resulting array?", options:["a. elements of index 2 and 5", "a. elements of index 2 and 6", "a. elements of index 4 and 5", "a. elements of index 4 and 6"], answer:"A"},
-  {id:"2-7", type:"mc", text:"If a DFS sequence of a graph is {V2, V0, V4, V3, V1}, then which one of the following can NOT possibly be the corresponding graph?", options:["[image]", "[image]", "[image]", "[image]"], answer:"D"},
-  {id:"2-8", type:"mc", text:"Which of the following statements is TRUE about topological sorting?", options:["If a graph has a topological sequence, then its adjacency matrix must be triangular.", "If the adjacency matrix is triangular, then the corresponding directed graph must have a unique topological sequence.", "In a DAG, if for any pair of distinct vertices V_i and V_j, there is a path either from V_i to V_j or from V_j to V_i, then the DAG must have a unique topological sequence.", "If V_i precedes V_j in a topological sequence, then there must be a path from V_i to V_j."], answer:"C"},
-  {id:"2-9", type:"mc", text:"How many distinct topological sequences are there in the following DAG？\n\n[image]", options:["2", "3", "4", "5"], answer:"B"},
-  {id:"2-10", type:"mc", text:"Let `A` and `B` be the two distinct nodes in a binary tree. `A` will be visited before `B` in the inorder traversal if __。", options:["`A` is an ancestor of `B`", "`A` is an descendant of `B`", "`A` is on the right of `B`", "`A` is on the left of `B`"], answer:"D"},
-  {id:"2-11", type:"mc", text:"Given a hash table of size 13 and the hash function h(x)=x mod 13. Assume that quadratic probing is used to solve collisions. After filling in the hash table one by one with input sequence {2, 15, 3, 29, 6, 25, 33, 7}, which number is placed in the position of index 7?", options:["29", "7", "33", "none"], answer:"A"},
-  {id:"2-12", type:"mc", text:"Insert {5, 6, 7, 2, 4, 3} one by one into an initially empty binary search tree. The postorder traversal sequence of the resulting tree is _", options:["2, 3, 4, 7, 6, 5", "2, 3, 4, 5, 6, 7", "5, 2, 4, 3, 6, 7", "3, 4, 2, 7, 6, 5"], answer:"D"},
-  {id:"2-13", type:"mc", text:"Given the adjacency list of a directed graph as shown by the figure. There is(are) __ strongly connected component(s). \n\n[image]", options:["4 {{0, 1, 5}, {2}, {3}, {4}}", "3 {{2}, {4}, {0, 1, 3, 5}}", "1 {0, 1, 2, 3, 4, 5}", "1 {0, 5, 1, 3}"], answer:"B"},
-  {id:"2-14", type:"mc", text:"Given an empty stack S and an empty queue Q. Push elements {1, 2, 3, 4, 5, 6, 7} one by one onto S. If each element that is popped from S is enqueued onto Q immediately, and if the dequeue sequence is {3, 2, 6, 5, 7, 4, 1}, then the minimum size of S must be:", options:["2", "3", "4", "5"], answer:"C"},
-  {id:"2-15", type:"mc", text:"The maximum flow in the network of the given Figure is: \n\n[image]", options:["119", "105", "95", "89"], answer:"C"},
-  {id:"2-16", type:"mc", text:"Use Dijkstra's algorithm to find the shortest paths from vertex `a` to other vertices. In which order that the results must be obtained？\n\n[image]", options:["2 3 4 5 6", "2 3 5 6 9", "2 3 4 4 6", "2 3 4 5 7"], answer:"A"},
-  {id:"2-17", type:"mc", text:"If the preorder and the postorder traversal sequences of a binary tree have exactly the opposite order, which of the followings is TRUE about the tree?", options:["The tree is either empty or has only one node", "The tree height = number of nodes - 1 (Note: height is defined to be the number of edges along the longest path from the root.)", "Any node in the tree has no left subtree", "Any node in the tree has no right subtree"], answer:"B"},
-  {id:"2-18", type:"mc", text:"Which of the following statements is FALSE about the shortest path algorithms?", options:["Dijkstra's algorithm works out the shortest path in increasing order of distances.", "Single-source algorithms work fast on sparse graphs when finding the shortest path between any pair of vertices.", "Negative-cost edge in a directed graph will cause infinite loop in Dijkstra's algorithm.", "BFS can work out the shortest path when costs of all the edges are equal."], answer:"C"},
-  {id:"2-19", type:"mc", text:"Given the following four algorithms with their runtimes for problem size 100 and their time complexities:\n\n|Algorithm|\n|Runtime|\n|Time Complexity|\n\n|A|\n|100|\n|O(N)|\n\n|B|\n|50|\n|O(N^2)|\n\n|C|\n|25|\n|O(N^3)|\n\n|D|\n|10|\n|O(N^4)|\n\nWhich algorithm is the fastest for problem size 200?", options:["A", "B", "C", "D"], answer:"D"},
-  {id:"2-20", type:"mc", text:"Given a weighted graph as shown by the figure. Which one of the following statements is TRUE about its minimum spanning tree? \n\n[image]", options:["The minimum spanning tree is not unique and the total weight is 23", "The minimum spanning tree is unique and the total weight is 20", "The edge (B, F) must be in the tree and the total weight is 23", "The edge (H, G) must be in the tree and the total weight is 20"], answer:"A"},
-];
-
-const exam1617_fill = [
-  {id:"5-1", type:"fill", text:"The function is to find the `K`-th largest element in a list `A` of `N` elements. The initial function call is `Qselect(A, K, 0, N-1)`. Please complete the following program. \n\n```\nElementType Qselect( ElementType A[], int K, int Left, int Right )\n{\n ElementType Pivot = A[Left];\n int L = Left, R = Right+1;\n\n while (1) {\n while ( A[++L] > Pivot ) ;\n ___;\n if ( L < R ) Swap( &A[L], &A[R] );\n else break;\n }\n Swap( &A[Left], &A[R] );\n if ( K < (L-Left) )\n return Qselect(A, K, Left, R-1);\n else if ( K > (L-Left) )\n ___;\n else\n return Pivot;\n}\n\n```", blanks:["while(A[--R]<Pivot)", "return Qselect(A,K-L+Left,R,Right)"], answer:"while(A[--R]<Pivot); return Qselect(A,K-L+Left,R,Right)"},
-  {id:"5-2", type:"fill", text:"The function is to find the `K`-th largest element in a list `A` of `N` elements. The function `BuildMinHeap(H, K)` is to arrange elements `H[1]` ... `H[K]` into a min-heap. Please complete the following program. \n\n```\nElementType FindKthLargest ( int A[], int N, int K )\n{ /* it is assumed that K<=N */\n ElementType *H;\n int i, next, child;\n\n H = (ElementType *)malloc((K+1)*sizeof(ElementType));\n for ( i=1; i<=K; i++ ) H[i] = A[i-1];\n BuildMinHeap(H, K);\n\n for ( next=K; next<N; next++ ) {\n H[0] = A[next];\n if ( H[0] > H[1] ) {\n for ( i=1; i*2<=K; i=child ) {\n child = i*2;\n if ( child!=K && ___ ) child++;\n if ( ___ )\n H[i] = H[child];\n else break;\n }\n H[i] = H[0];\n }\n }\n return H[1];\n}\n\n```", blanks:["A[child+1]<A[child]", "H[0]>H[child]"], answer:"A[child+1]<A[child]; H[0]>H[child]"},
-];
-
-const exam1617_code = [
-  {id:"6-1", type:"code", text:"The lowest common ancestor (LCA) of two nodes `u` and `v` in a tree `T` is the deepest node that has both `u` and `v` as descendants. Given any two nodes in a binary search tree (BST), you are supposed to find their LCA.\n\nFormat of function:\n\n```\nint LCA( Tree T, int u, int v );\n\n```\n\nwhere `Tree` is defined as the following:\n\n```\ntypedef struct TreeNode *Tree;\nstruct TreeNode {\n int Key;\n Tree Left;\n Tree Right;\n};\n\n```\n\nThe function `LCA` is supposed to return the key value of the LCA of `u` and `v` in `T`. In case that either `u` or `v` is not found in `T`, return `ERROR` instead.\n\nSample program of judge:\n\n```\n#include <stdio.h>\n#include <stdlib.h>\n\n#define ERROR -1\ntypedef struct TreeNode *Tree;\nstruct TreeNode {\n int Key;\n Tree Left;\n Tree Right;\n};\n\nTree BuildTree(); /* details omitted */\nint LCA( Tree T, int u, int v );\n\nint main()\n{\n Tree T;\n int u, v, ans;\n\n T = BuildTree();\n scanf(\"%d %d\", &u, &v);\n ans = LCA(T, u, v);\n if ( ans == ERROR ) printf(\"Wrong input\\n\");\n else printf(\"LCA = %d\\n\", ans);\n\n return 0;\n}\n\n/* Your function will be put here */\n\n```\n\nSample Input 1 (for the tree shown in the Figure):\n\n[image]\n\n```\n2 7\n\n```\n\nSample Output 1:\n\n```\nLCA = 6\n\n```\n\nSample Input 2 (for the same tree in Sample 1):\n\n```\n1 9\n\n```\n\nSample Output 2:\n\n```\nWrong input\n\n```", answer:"int a[1000],now=0;\nvoid make(Tree T){\n    if(T==NULL)return;\n    make(T->Left);\n    a[now++]=T->Key;\n    make(T->Right);\n}\nint LCA( Tree T, int u, int v ){\n    make(T);\n    int i,flag1=0,flag2=0;\n    for(i=0;i<now;i++){\n        if(a[i]==u)flag1=1;\n        if(a[i]==v)flag2=1;\n    }\n    if(flag1==0||flag2==0)return ERROR;\n    if(T==NULL)return ERROR;\n    if(u<=T->Key&&v>=T->Key)return T->Key;\n    if(u>=T->Key&&v<=T->Key)return T->Key;\n    if(u<T->Key&&v<T->Key)return LCA(T->Left,u,v);\n    if(u>T->Key&&v>T->Key)return LCA(T->Right,u,v);\n    else return ERROR;\n}\n"},
-];
-// ===== 2017-2018 =====
-const exam1718_tf = [
-  {
-    id: "1-1",
-    type: "tf",
-    text: "Given a binary search tree with 20 integer keys which include 10, 11, and 12, if 10 and 12 are on the same level, then 11 must be their common ancestor.",
-    answer: "F"
-  },
-  {
-    id: "1-2",
-    type: "tf",
-    text: "In a directed graph, the sum of the in-degrees and out-degrees of all the vertices is twice the total number of edges.",
-    answer: "T"
-  },
-  {
-    id: "1-3",
-    type: "tf",
-    text: "The minimum spanning tree of a connected weighted graph with vertex set V={ A, B, C, D, E } and weight set W={ 1, 3, 2, 5, 1, 7, 9, 8, 4} must be unique.",
-    answer: "T"
-  },
-  {
-    id: "1-4",
-    type: "tf",
-    text: "If the preorder and the postorder traversal sequences of a binary tree have exactly the opposite orders, then none of the nodes in the tree has two subtrees.",
-    answer: "T"
-  },
-  {
-    id: "1-5",
-    type: "tf",
-    text: "If there are less than 20 inversions in an integer array, then Insertion Sort will be the best method among Quick Sort, Heap Sort and Insertion Sort.",
-    answer: "T"
-  },
-  {
-    id: "1-6",
-    type: "tf",
-    text: "After the first run of Bubble Sort, it is possible that no element is placed in its final position.",
-    answer: "F"
-  },
-  {
-    id: "1-7",
-    type: "tf",
-    text: "For a sequentially stored linear list of length N, the time complexities for deleting the first element and inserting the last element are O(1) and O(N), respectively.",
-    answer: "F"
-  },
-  {
-    id: "1-8",
-    type: "tf",
-    text: "If the most commonly used operations are to visit a random position and to insert and delete the last element in a linear list, then sequential storage works the fastest.",
-    answer: "T"
-  },
-  {
-    id: "1-9",
-    type: "tf",
-    text: "If 7 elements have been stored in a hash table of size 13 at positions { 0, 1, 2, 4, 5, 10, 11 }, and the hash function is H(x)=x%13. Then an empty spot can't be found when inserting the element 40 with quadratic probing.",
-    answer: "T"
-  },
-  {
-    id: "1-10",
-    type: "tf",
-    text: "O(N\u00B2) is the same as O(1+2+3+\u22EF+N).",
-    answer: "T"
-  }
-];
-
-const exam1718_mc = [
-  {
-    id: "2-1",
-    type: "mc",
-    text: "Rehashing is required when an insertion to a hash table fails. Which of the following is NOT necessary to rehashing?",
-    options: [
-      "A. change the collision resolution strategy",
-      "B. use a new function to hash all the elements into the new table",
-      "C. build another table that is bigger than the original one",
-      "D. scan down the entire original hash table for non-deleted elements"
-    ],
-    answer: "A"
-  },
-  {
-    id: "2-2",
-    type: "mc",
-    text: "Given that the pushing sequence of a stack is { 1, 2, \u22EF, n } and popping sequence is { p\u2081, p\u2082, \u22EF, p\u2099 }. If p\u2082 = n, how many different possible popping sequences can we obtain?",
-    options: [
-      "A. 1",
-      "B. 2",
-      "C. n-1",
-      "D. n"
-    ],
-    answer: "C"
-  },
-  {
-    id: "2-3",
-    type: "mc",
-    text: "Quick Sort can be implemented by a recursive function void Qsort( ElementType A[ ], int Left, int Right ). If we are to implement the function Qsort() in a non-recursive way with a stack, which of the following should be packed as the elements of the stack?",
-    options: [
-      "A. value of pivot",
-      "B. index of pivot",
-      "C. Left and Right",
-      "D. only Left or Right"
-    ],
-    answer: "C"
-  },
-  {
-    id: "2-4",
-    type: "mc",
-    text: "To sort { 8, 3, 9, 11, 2, 1, 4, 7, 5, 10, 6 } by Shell Sort, if we obtain ( 4, 2, 1, 8, 3, 5, 10, 6, 9, 11, 7 ) after the first run, and ( 1, 2, 3, 5, 4, 6, 7, 8, 9, 11, 10 ) after the second run, then the increments of these two runs must be __ , respectively.",
-    options: [
-      "A. 3 and 1",
-      "B. 3 and 2",
-      "C. 5 and 2",
-      "D. 5 and 3"
-    ],
-    answer: "B"
-  },
-  {
-    id: "2-5",
-    type: "mc",
-    text: "When inserting a new key a into a binary search tree T with 1025 nodes, the worst-case number of comparisons between a and the keys already in T is in the range of:",
-    options: [
-      "A. [11, 1024]",
-      "B. [10, 1024]",
-      "C. [10, 1025]",
-      "D. [11, 1025]"
-    ],
-    answer: "D"
-  },
-  {
-    id: "2-6",
-    type: "mc",
-    text: "Given a tree of degree 6. Suppose that the numbers of nodes of degrees 1, 2, 3, 4, 5, 6 are 3, 5, 2, 3, 1, 2, respectively. Then the number of leaf nodes must be:",
-    options: [
-      "A. 29",
-      "B. 31",
-      "C. 33",
-      "D. 35"
-    ],
-    answer: "C"
-  },
-  {
-    id: "2-7",
-    type: "mc",
-    text: "Given the structure of a binary search tree (as shown in the figure), which one of the following insertion sequences is impossible?",
-    options: [
-      "A. 81 68 92 96 19 74",
-      "B. 81 68 74 92 19 96",
-      "C. 81 92 74 68 19 96",
-      "D. 81 92 96 68 74 19"
-    ],
-    answer: "A"
-  },
-  {
-    id: "2-8",
-    type: "mc",
-    text: "Suppose that the level-order traversal sequence of a max-heap is {98, 72, 86, 60, 65, 12, 23, 50}. Use the linear algorithm to adjust this max-heap into a min-heap, and then run DeleteMin twice. The inorder traversal sequence of the resulting tree is:",
-    options: [
-      "A. 50, 60, 98, 65, 72, 86",
-      "B. 98, 60, 65, 50, 86, 72",
-      "C. 98, 60, 50, 65, 86, 72",
-      "D. 72, 60, 65, 50, 98, 86"
-    ],
-    answer: "B"
-  },
-  {
-    id: "2-9",
-    type: "mc",
-    text: "The inorder and the postorder traversal sequences of a binary tree are a b c d e f g and b c a e g f d, respectively. Then the preorder traversal sequences is:",
-    options: [
-      "A. d b a c f e g",
-      "B. d a b c f g e",
-      "C. d a c b f e g",
-      "D. d c a b f g e"
-    ],
-    answer: "C"
-  },
-  {
-    id: "2-10",
-    type: "mc",
-    text: "The maximum flow in the following network is: (see figure)",
-    options: [
-      "A. 100",
-      "B. 95",
-      "C. 90",
-      "D. 89"
-    ],
-    answer: "D"
-  },
-  {
-    id: "2-11",
-    type: "mc",
-    text: "Given an undirected graph, and the edge set of a DFS from V0 as: {(V0,V1), (V0,V4), (V1,V2), (V1,V3), (V4,V5), (V5,V6)}. Which one the following cannot be the sequence of another DFS?",
-    options: [
-      "A. V0, V4, V5, V6, V1, V2, V3",
-      "B. V0, V2, V1, V3, V4, V5, V6",
-      "C. V0, V6, V4, V5, V1, V2, V3",
-      "D. V0, V1, V5, V4, V6, V2, V3"
-    ],
-    answer: "D"
-  },
-  {
-    id: "2-12",
-    type: "mc",
-    text: "A relation R is defined on a set S. If for every element e in S, \"e R e\" is always true, then R is said to be __ over S.",
-    options: [
-      "A. consistent",
-      "B. symmetric",
-      "C. transitive",
-      "D. reflexive"
-    ],
-    answer: "D"
-  },
-  {
-    id: "2-13",
-    type: "mc",
-    text: "For an in-order threaded binary tree, if the pre-order and in-order traversal sequences are B E A C F D and A E C B D F respectively, which pair of nodes' right links are both threads?",
-    options: [
-      "A. B and E",
-      "B. E and F",
-      "C. A and E",
-      "D. A and D"
-    ],
-    answer: "D"
-  },
-  {
-    id: "2-14",
-    type: "mc",
-    text: "Suppose that an array of size m is used to store a circular queue. If the head pointer front and the current size variable size are used to represent the range of the queue instead of front and rear, then the maximum capacity of this queue can be:",
-    options: [
-      "A. m-1",
-      "B. m",
-      "C. m+1",
-      "D. cannot be determined"
-    ],
-    answer: "B"
-  },
-  {
-    id: "2-15",
-    type: "mc",
-    text: "Which one of the following is the expression tree corresponding to the postfix expression aef+*bc+*?",
-    options: [
-      "A. (see figure exptree2-01.png)",
-      "B. (see figure exptree2-02.png)",
-      "C. (see figure exptree2-03.png)",
-      "D. (see figure exptree2-04.png)"
-    ],
-    answer: "A"
-  },
-  {
-    id: "2-16",
-    type: "mc",
-    text: "Which one of the following is a possible postorder traversal sequence of a binary search tree?",
-    options: [
-      "A. 3 1 6 2 5 8 9 7 4",
-      "B. 3 1 2 6 5 8 9 7 4",
-      "C. 1 3 2 6 5 8 9 7 4",
-      "D. 1 3 2 6 8 5 9 7 4"
-    ],
-    answer: "C"
-  },
-  {
-    id: "2-17",
-    type: "mc",
-    text: "For a directed graph, comparing to the representation of the adjacency lists, the adjacency matrix representation is easier to:",
-    options: [
-      "A. find the in-degree of a vertex",
-      "B. find the vertices that are adjacent from a vertex",
-      "C. do DFS",
-      "D. do BFS"
-    ],
-    answer: "A"
-  },
-  {
-    id: "2-18",
-    type: "mc",
-    text: "From the given graph shown by the figure, how many different topological orders can we obtain?",
-    options: [
-      "A. 4",
-      "B. 3",
-      "C. 2",
-      "D. 1"
-    ],
-    answer: "B"
-  },
-  {
-    id: "2-19",
-    type: "mc",
-    text: "Given a weighted graph as shown by the figure. Which one of the following statements is TRUE about its minimum spanning tree?",
-    options: [
-      "A. The minimum spanning tree is not unique and the total weight is 26.",
-      "B. The minimum spanning tree is not unique and the total weight is 28.",
-      "C. If the weight of edge (E,F) was 3, then the minimum spanning tree would not be unique.",
-      "D. If the weight of edge (D,E) was 9, then the minimum spanning tree would not be unique."
-    ],
-    answer: "A"
-  },
-  {
-    id: "2-20",
-    type: "mc",
-    text: "If the hash values of n keys are all the same, and linear probing is used to resolve collisions, then the minimum total number of probings must be __ to insert these n keys.",
-    options: [
-      "A. n(n-1)/2",
-      "B. 2n+1",
-      "C. 2(n+1)",
-      "D. n(n+1)/2"
-    ],
-    answer: "D"
-  }
-];
-
-const exam1718_fill = [
-  {
-    id: "5-1",
-    type: "fill",
-    text: "Given an array a[] of n integers, the function MissingMin is to find and return the minimum positive integer which is NOT in the array. For example, given { 3, -1, 8, 1, 0 }, 2 is the smallest positive integer which is missing.\n\nint MissingMin( int a[], int n )\n{\n    int i, j, min, missing=1;\n    for( i=0; i<n; i++ ){\n        min = i;\n        for( j = i+1; j < n; j++ )\n            if (____(3pts)____)  min = j;\n        if ( min != i )  swap(a[i], a[min]);\n        if ( a[i] == missing )  missing++;\n        else if ( a[i] > missing )  ____(3pts)____;\n    }\n    return missing;\n}",
-    blanks: ["a[j]<a[min]", "break"],
-    answer: "a[j]<a[min]; break"
-  },
-  {
-    id: "5-2",
-    type: "fill",
-    text: "The function is to turn an array A[] of N elements into a min-heap.\n\n#define leftchild(i) ( 2*(i)+1 )\n\nvoid BuildMinHeap( ElementType A[], int N )\n{  int i, j, child;\n   ElementType Tmp;\n   for ( i = (N-1)/2; i >= 0; i-- ) {\n      j = i;\n      for ( Tmp = A[j]; leftchild(j) < N; j = child ) {\n         child = leftchild(j);\n         if (____(2pts)____)\n            child ++;\n         if (____(2pts)____)   A[j] = A[child];\n         else  break;\n      }\n      ____(2pts)____;\n   }\n}",
-    blanks: ["A[child+1]<A[child]", "Tmp>A[child]", "A[j]=Tmp"],
-    answer: "A[child+1]<A[child]; Tmp>A[child]; A[j]=Tmp"
-  }
-];
-
-const exam1718_code = [
-  {
-    id: "6-1",
-    type: "code",
-    text: "Shortest Path [2]\n\nWrite a program to find the weighted shortest distances from any vertex to a given source vertex in a digraph. It is guaranteed that all the weights are positive.\n\nFormat of functions:\nvoid ShortestDist( MGraph Graph, int dist[], Vertex S );\n\nwhere MGraph is defined as the following:\ntypedef struct GNode *PtrToGNode;\nstruct GNode{\n    int Nv;\n    int Ne;\n    WeightType G[MaxVertexNum][MaxVertexNum];\n};\ntypedef PtrToGNode MGraph;\n\nThe shortest distance from V to the source S is supposed to be stored in dist[V]. If V cannot be reached from S, store -1 instead.\n\nSample Input (for the graph shown in the figure):\n7 9\n0 1 1\n0 5 1\n0 6 1\n5 3 1\n2 1 2\n2 6 3\n6 4 4\n4 5 5\n6 5 12\n2\n\nSample Output:\n-1 2 0 13 7 12 3",
-    answer: "void ShortestDist( MGraph Graph, int dist[], Vertex S ){\n    int known[MaxVertexNum];\n    int i,j,min,mini;\n    for(i=0;i<MaxVertexNum;i++){\n        known[i]=0;\n        dist[i]=INFINITY;\n    }\n    dist[S]=0;\n    while(1){\n        min=INFINITY;\n        for(i=0;i<Graph->Nv;i++){\n            if(known[i]==1)continue;\n            if(dist[i]<min){\n                min=dist[i];\n                mini=i;\n            }\n        }\n        if(min==INFINITY)break;\n        known[mini]=1;\n        for(i=0;i<Graph->Nv;i++){\n            if(known[i]==1)continue;\n            if(Graph->G[mini][i]<=0||Graph->G[mini][i]==INFINITY)continue;\n            if(dist[i]>dist[mini]+Graph->G[mini][i]){\n                dist[i]=dist[mini]+Graph->G[mini][i];\n            }\n        }\n    }\n    for(i=0;i<Graph->Nv;i++){\n        if(dist[i]==INFINITY)dist[i]=-1;\n    }\n    return;\n}"
-  }
-];
-
-// ===== 2018-2019 TF+MC =====
-// ============================================================
-// Zhejiang University 2018-19 "Fundamentals of Data Structures"
-// All Multiple-Choice and True/False Questions
-// Source: Mock Exam (exam1819a, 16 pages) + Actual Exam (exam1819b, 6 pages)
-// ============================================================
-
-// ============================================================
-// EXAM 1: MOCK EXAM (模拟练习, exam1819a)
-// Total: 100 points. TF: 20pts (10 Qs, 2pts each). MC: 60pts (20 Qs, 3pts each).
-// ============================================================
-
-const mockExam = [
-
-  // ==================== TRUE/FALSE (判断题) ====================
-
-  {id:"1-1", type:"tf", text:"If keys are pushed onto a stack in the order abcde, then it's impossible to obtain the output sequence cedab.", answer:"T"},
-
-  {id:"1-2", type:"tf", text:"(log N)^3 is O(N).", answer:"T"},
-
-  {id:"1-3", type:"tf", text:"If the inorder and the postorder traversal sequences of a binary tree have exactly the same order, then none of the nodes in the tree has a right subtree.", answer:"T"},
-
-  {id:"1-4", type:"tf", text:"To sort N records, heap sort requires at least O(N) extra space.", answer:"F"},
-
-  {id:"1-5", type:"tf", text:"Given a binary search tree with 20 integer keys which include 4, 5, and 6, if 4 and 6 are on the same level, then 5 must be their parent.", answer:"F"},
-
-  {id:"1-6", type:"tf", text:"If N numbers are stored in a doubly linked list in increasing order, then the average time complexity for binary search is O(log N).", answer:"F"},
-
-  {id:"1-7", type:"tf", text:"Let P be the shortest path from S to T. If the weight of every edge in the graph is incremented by 1, P will still be the shortest path from S to T.", answer:"F"},
-
-  {id:"1-8", type:"tf", text:"Quadratic probing is equivalent to double hashing with a secondary hash function of Hash2(k) = k.", answer:"F"},
-
-  {id:"1-9", type:"tf", text:"Mergesort is stable.", answer:"T"},
-
-  {id:"1-10", type:"tf", text:"For a graph, if each vertex has an even degree, we can find an Euler circuit that visits every vertex exactly once.", answer:"F"},
-  // Even degree guarantees Euler circuit visiting every EDGE once, not every VERTEX (Hamiltonian).
-
-  // ==================== MULTIPLE CHOICE (单选题) ====================
-
-  {id:"2-1", type:"mc",
-   text:"The maximum flow from v1 to v6 is _____. [Directed graph: V1->V2(6), V1->V4(7), V2->V3(2), V2->V5(3), V3->V5(4), V3->V6(5), V4->V3(3), V4->V6(4), V5->V6(4)]",
-   options:["A. 11","B. 12","C. 13","D. 0"], answer:"B"},
-
-  {id:"2-2", type:"mc",
-   text:"The following is part of a DFS tree for finding articulation points, with Num(v) marked. Back edges not shown. Which situation is impossible? [DFS tree: V2(2) root, children V3(3) and V5(8). V3->V4(7). V5->V6(9), V5->V7(10).]",
-   options:["A. low(v3) is equal to low(v5)","B. low(v5) is greater than low(v7)","C. low(v7) is 2","D. low(v4) is 1"],
-   answer:"B"},
-  // V7 is descendant of V5, so low(V5) <= low(V7) always. B is impossible.
-
-  {id:"2-3", type:"mc",
-   text:"In order to convert the infix expression 4 + 3 * (6 * 3 - 12) to postfix using a stack S, the minimum capacity (max size) of stack S is _____.",
-   options:["A. 2","B. 3","C. 4","D. 5"], answer:"C"},
-  // Stack reaches max depth 4: [+, *, (, *] or [+, *, (, -].
-
-  {id:"2-4", type:"mc",
-   text:"Use Dijkstra's algorithm to find shortest paths from vertex 1 to all others. In which order must destinations be obtained? [Directed graph {1..7}: 1->2(35), 1->3(2), 1->6(5), 3->2(1), 3->4(3), 3->7(5), 4->5(1), 4->7(15), 6->3(12), 6->5(8), 6->7(2), 7->5(4)]",
-   options:["A. 6, 7, 5, 3, 2, 4","B. 6, 2, 5, 7, 3, 4","C. 2, 3, 4, 5, 6, 7","D. 2, 4, 3, 6, 5, 7"],
-   answer:"C"},
-  // Computed extraction order: 3, 2, 4, 6, 7, 5. Confirmed C per actual exam (same graph).
-
-  {id:"2-5", type:"mc",
-   text:"When inserting key k into a BST T with 511 nodes, the number of comparisons between k and existing keys is in the range of _____.",
-   options:["A. [10, 511]","B. [9, 511]","C. [9, 512]","D. [10, 512]"],
-   answer:"B"},
-  // 511 = 2^9 - 1 (perfect tree), height 8, 9 levels -> min 9 comparisons.
-  // Degenerate tree: max 511 comparisons. Range = [9, 511].
-
-  {id:"2-6", type:"mc",
-   text:"To find MST using Prim's algorithm, a sequence of vertices 6, 1, 2, 3 was found during early steps. Which vertex will be added next? [Weighted undirected graph {0..6}: 0-1(17), 0-5(24), 1-2(12), 1-6(4), 2-3(2), 2-6(10), 3-4(9), 4-5(25), 5-6(14)]",
-   options:["A. 0","B. 4","C. 5","D. the vertex serial is incorrect"],
-   answer:"B"},
-
-  {id:"2-7", type:"mc",
-   text:"Given a weighted undirected graph {0..6} with edges: 0-1(17), 0-5(24), 1-2(12), 1-6(4), 2-3(2), 2-6(10), 3-4(9), 4-5(25), 5-6(14). Using Prim's algorithm starting from vertex 6, which vertex is the next to be added after the sequence 6, 1, 2, 3?",
-   options:["A. 0","B. 4","C. 5","D. the vertex serial is incorrect"],
-   answer:"D"},
-  // For this specific graph, the sequence 6,1,2,3 is not a valid Prim's order.
-
-  {id:"2-8", type:"mc",
-   text:"Given a max-3-heap (3 children per node) in level-order: {88, 76, 65, 82, 68, 46, 52, 44, 62, 33, 75, 28, 55, 60}. After converting to min-3-heap by linear build-heap, then performing DeleteMin, how many nodes remain unmoved vs the original positions?",
-   options:["A. 2","B. 3","C. 4","D. 5"],
-   answer:"A"},
-  // Build-min-heap: [28,33,46,65,68,76,88,44,62,82,75,55,82,60].
-  // vs original: [88,76,65,82,68,46,52,44,62,33,75,28,55,60].
-  // Positions unchanged: index 5 (68) and index 8 (44) = 2 nodes.
-
-  {id:"2-9", type:"mc",
-   text:"Which of the following insertion sequences is impossible for building the given BST? [BST figure: a binary tree with specific structure]",
-   options:["A. 83 67 91 98 20 75","B. 83 67 75 91 20 98","C. 83 91 75 67 20 98","D. 83 91 98 67 75 20"],
-   answer:"C"},
-
-  {id:"2-10", type:"mc",
-   text:"Which one of the following is the expression tree corresponding to the postfix expression abc*+ef*+?",
-   options:["A. Root(+), left:+(a,*(b,c)), right:*(e,f)","B. Root(*), left:+(a,*(b,c)), right:+(e,f)","C. Root(*), left:*(a,+(b,c)), right:+(e,f)","D. Root(+), left:*(a,+(b,c)), right:*(e,f)"],
-   answer:"A"},
-  // Postfix abc*+ef*+ = (a + (b*c)) + (e*f). Tree A matches.
-
-  {id:"2-11", type:"mc",
-   text:"Which one of the following is a possible postorder traversal sequence of a binary search tree?",
-   options:["A. 2 4 1 5 3 7 9 10 8 6","B. 2 4 1 5 3 7 10 9 8 6","C. 2 1 4 5 3 7 10 9 8 6","D. 2 1 4 5 3 10 7 9 8 6"],
-   answer:"C"},
-  // Root=6. Left subtree {2,1,4,5,3} and right {7,10,9,8} both satisfy BST postorder.
-
-  {id:"2-12", type:"mc",
-   text:"For the quicksort where both left and right pointers stop when an element with the same key as the pivot is found during partitioning, what is the running time when all keys are equal?",
-   options:["A. O(N^2)","B. O(N log N)","C. O(N)","D. O(log N)"],
-   answer:"B"},
-  // Both pointers stop on equal keys -> balanced partition -> O(N log N).
-
-  {id:"2-13", type:"mc",
-   text:"A hash table of size 11, H(key)=key%11. Elements inserted: Addr(14)=3, Addr(38)=5, Addr(61)=6, Addr(86)=9. Using quadratic probing, what is the address of key=60?",
-   options:["A. 5","B. 7","C. 8","D. 10"],
-   answer:"B"},
-  // H(60)=5. Probing: 5+1=6(occ), 5+4=9(occ), 5+9=3(occ), 5+16=10(occ), 5+25=8(occ), 5+36=7(free).
-
-  {id:"2-14", type:"mc",
-   text:"For a graph with 50 vertices and 17 edges, the maximum number of connected components is _____.",
-   options:["A. 32","B. 33","C. 44","D. 45"],
-   answer:"B"},
-  // 17 edges connect 18 vertices (tree). Remaining 50-18=32 isolated. Total = 33.
-
-  {id:"2-15", type:"mc",
-   text:"An empty hash table of length 7, H(k)=k%7, linear probing. After inserting 22, 43, 15, the average search length for successful searches is _____.",
-   options:["A. 1.5","B. 1.6","C. 2","D. 3"],
-   answer:"C"},
-  // 22->addr 1(1 probe), 43->addr 2(2 probes), 15->addr 3(3 probes). Avg = 6/3 = 2.
-
-  {id:"2-16", type:"mc",
-   text:"What does foo(Queue Q) do? Code: dequeue all from Q into stack S, then pop all from S back into Q.",
-   options:["A. Removes the last item from Q","B. Keeps Q unchanged","C. Makes Q empty","D. Reverses Q"],
-   answer:"D"},
-
-  {id:"2-17", type:"mc",
-   text:"Let T be a tree created by union-by-size with N nodes, then the height of T can be _____.",
-   options:["A. at most log2(N) + 1","B. at least log2(N) + 1","C. as large as N","D. anything that is greater than 1"],
-   answer:"A"},
-
-  {id:"2-18", type:"mc",
-   text:"A tree of degree 6 has n1=1, n2=2, n3=3, n4=4, n5=5, n6=6 nodes of each degree. The number of leaf nodes is _____.",
-   options:["A. 30","B. 39","C. 44","D. 45"],
-   answer:"B"},
-
-  {id:"2-19", type:"mc",
-   text:"Given pre-order of an in-order threaded binary tree as D A B C F E and in-order as B A C D E F, which pair of nodes have their left links as threads?",
-   options:["A. D and A","B. A and F","C. C and F","D. C and E"],
-   answer:"D"},
-  // Tree: D(B_null, A(B, C)), right: F(E, null). C and E have no left children -> left threads.
-
-  {id:"2-20", type:"mc",
-   text:"Given inorder a b c d e f g and postorder a c b g f e d of a binary tree, the preorder is _____.",
-   options:["A. d b a c f e g","B. d b a c e f g","C. d a c b f e g","D. d c a b e f g"],
-   answer:"B"},
-  // Root=d. Left: b(a,c). Right: e(null, f(g,null)). Preorder: d b a c e f g.
-];
-
-// ============================================================
-// EXAM 2: ACTUAL EXAM (期末考试试卷, exam1819b)
-// Total: TF 20pts (10 Qs) + MC 60pts (20 Qs) + Programming + Function Q
-// ============================================================
-
-const actualExam = [
-
-  // ==================== TRUE/FALSE (判断题) ====================
-
-  {id:"1-1", type:"tf", text:"Linear probing is equivalent to double hashing with a secondary hash function of Hash2(k) = 1.", answer:"T"},
-  // (h(k) + i*1) mod M = (h(k) + i) mod M = linear probing. Mathematically equivalent.
-
-  {id:"1-2", type:"tf", text:"To sort N records, heap sort requires at least O(N) extra space.", answer:"F"},
-
-  {id:"1-3", type:"tf", text:"(log N)^20 is O(N).", answer:"T"},
-
-  {id:"1-4", type:"tf", text:"Let M be the minimum spanning tree of a weighted graph G. Then the path in M between V1 and V2 must be the shortest path between them in G.", answer:"F"},
-
-  {id:"1-5", type:"tf", text:"If keys are pushed onto a stack in the order abcde, then it's impossible to obtain the output sequence cedab.", answer:"T"},
-
-  {id:"1-6", type:"tf", text:"Given a binary search tree with 20 integer keys which include 4, 5, and 6, if 4 and 6 are on the same level, then 5 must be their parent.", answer:"F"},
-
-  {id:"1-7", type:"tf", text:"For a graph, if each vertex has an even degree or only two vertices have odd degree, we can find a cycle that visits every edge exactly once.", answer:"F"},
-  // 2 odd-degree vertices give an Euler PATH, not a cycle/circuit. A circuit requires all even degrees.
-
-  {id:"1-8", type:"tf", text:"If N numbers are stored in a doubly linked list in increasing order, then the average time complexity for binary search is O(log N).", answer:"F"},
-
-  {id:"1-9", type:"tf", text:"Shell sort is stable.", answer:"F"},
-
-  {id:"1-10", type:"tf", text:"If the inorder and the postorder traversal sequences of a binary tree have exactly the same order, then none of the nodes in the tree has a right subtree.", answer:"T"},
-
-  // ==================== MULTIPLE CHOICE (单选题) ====================
-
-  {id:"2-1", type:"mc",
-   text:"Use Dijkstra's algorithm to find shortest paths from vertex 1 to all others. In which order must destinations be obtained? [Directed graph {1..7}: 1->2(35), 1->3(2), 1->6(5), 3->2(1), 3->4(3), 3->7(5), 4->5(1), 4->7(15), 6->3(12), 6->5(8), 6->7(2), 7->5(4)]",
-   options:["A. 6, 7, 5, 3, 2, 4","B. 6, 2, 5, 7, 3, 4","C. 2, 3, 4, 5, 6, 7","D. 2, 4, 3, 6, 5, 7"],
-   answer:"C"},
-
-  {id:"2-2", type:"mc",
-   text:"For a graph with 100 vertices and 12 edges, the maximum number of connected components is _____.",
-   options:["A. 87","B. 88","C. 94","D. 95"],
-   answer:"B"},
-  // 12 edges -> connect 13 vertices. Remaining 87 isolated. Total = 88.
-
-  {id:"2-3", type:"mc",
-   text:"Given input [46, 79, 56, 38, 40, 84], using quicksort partition with pivot=A[0]=46 (leftmost), both pointers scan inward. What is the sequence after the first partition?",
-   options:["A. 40 38 46 56 79 84","B. 38 40 46 56 79 84","C. 40 38 46 84 79 56","D. 38 40 46 79 56 84"],
-   answer:"A"},
-  // Partition: pivot 46 ends at index 3. Result: [40, 38, 46, 56, 79, 84].
-
-  {id:"2-4", type:"mc",
-   text:"Given input [46, 79, 56, 38, 40, 84], which is the initial max-heap (built by sequential insertion with sift-up)?",
-   options:["A. 84 79 56 38 40 46","B. 84 46 79 38 40 56","C. 84 79 46 56 40 38","D. 79 84 56 38 40 46"],
-   answer:"B"},
-  // Sequential insertion: [46]->[79,46]->[79,46,56]->[79,46,56,38]->[79,46,56,38,40]
-  // ->insert 84: sift up 84 past 56 then past 79 -> [84,46,79,38,40,56].
-
-  {id:"2-5", type:"mc",
-   text:"A hash table of size 11, H(key)=key%11. Inserted: Addr(14)=3, Addr(38)=5, Addr(61)=6, Addr(86)=9. Using quadratic probing, what is the address of key=49?",
-   options:["A. 5","B. 10","C. 7","D. 8"],
-   answer:"C"},
-  // H(49)=5. Probing: 6(occ), 9(occ), 3(occ), 10, 8, 7(free). Answer: 7.
-
-  {id:"2-6", type:"mc",
-   text:"In order to convert the infix expression 4 + 3 * (6 + 3 - 12) to postfix using a stack S, the minimum capacity (max size) of stack S is _____.",
-   options:["A. 2","B. 3","C. 4","D. 5"],
-   answer:"C"},
-  // Max stack depth = 4: [+, *, (, +] when processing innermost.
-
-  {id:"2-7", type:"mc",
-   text:"Which one of the following is the expression tree corresponding to the postfix expression a e f * + b c * +?",
-   options:["A. Root(+), left:+(a,*(e,f)), right:*(b,c)","B. Root(*), left:+(a,*(e,f)), right:+(b,c)","C. Root(*), left:*(a,+(e,f)), right:+(b,c)","D. Root(+), left:*(a,+(e,f)), right:*(b,c)"],
-   answer:"A"},
-  // a e f * + b c * + = (a + e*f) + (b*c). Matches tree A.
-
-  {id:"2-8", type:"mc",
-   text:"What does foo(Queue Q) do? Code: dequeue all into stack, then pop all back into queue.",
-   options:["A. Removes the last item from Q","B. Keeps Q unchanged","C. Makes Q empty","D. Reverses Q"],
-   answer:"D"},
-
-  {id:"2-9", type:"mc",
-   text:"Let T be a tree created by union-by-size with N nodes, then the height of T can be _____.",
-   options:["A. at most log2(N) + 1","B. at least log2(N) + 1","C. as large as N","D. anything that is greater than 1"],
-   answer:"A"},
-
-  {id:"2-10", type:"mc",
-   text:"A tree of degree 6 has n1=1, n2=2, n3=3, n4=4, n5=5, n6=6 nodes of each degree. The number of leaf nodes is _____.",
-   options:["A. 30","B. 39","C. 44","D. 45"],
-   answer:"B"},
-
-  {id:"2-11", type:"mc",
-   text:"When inserting key k into a BST T with 512 nodes, the number of comparisons between k and existing keys is in the range of _____.",
-   options:["A. [10, 511]","B. [9, 511]","C. [9, 512]","D. [10, 512]"],
-   answer:"D"},
-  // 512 nodes: perfect tree of 511 + 1 extra node at level 10. Min = 10. Max = 512.
-
-  {id:"2-12", type:"mc",
-   text:"Given pre-order of an in-order threaded binary tree as D A B C F E and in-order as B A C D E F, which pair of nodes have their right links as threads?",
-   options:["A. D and A","B. A and F","C. C and F","D. C and E"],
-   answer:"B"},
-  // Tree: D(A(B,C), F(E,null)). Exam confirmed answer B (A and F).
-
-  {id:"2-13", type:"mc",
-   text:"The maximum flow from v1 to v6 is _____. [Directed graph: V1->V2(6), V1->V4(7), V2->V3(2), V2->V5(3), V3->V5(4), V3->V6(5), V4->V3(3), V4->V6(4), V5->V6(4)]",
-   options:["A. 11","B. 12","C. 13","D. 0"],
-   answer:"B"},
-
-  {id:"2-14", type:"mc",
-   text:"To find MST using Prim's algorithm, sequence of vertices found early is 6, 1, 2, 3. Which vertex will be added next?",
-   options:["A. 0","B. 4","C. 5","D. the vertex serial is incorrect"],
-   answer:"B"},
-
-  {id:"2-15", type:"mc",
-   text:"Given inorder a b c d e f g and postorder a c b g f e d, the preorder is _____.",
-   options:["A. d b a c e f g","B. d b a c f e g","C. d a c b f e g","D. d c a b e f g"],
-   answer:"A"},
-  // Root=d. Left: b(a,c). Right: e(null, f(g,null)). Preorder: d b a c e f g.
-
-  {id:"2-16", type:"mc",
-   text:"An empty hash table of length 7, H(k)=k%7, linear probing. After inserting 22, 43, 15, the average search length for successful searches is _____.",
-   options:["A. 1.5","B. 1.6","C. 2","D. 3"],
-   answer:"C"},
-
-  {id:"2-17", type:"mc",
-   text:"Which insertion sequence is impossible for building the given BST? [BST figure: specific tree structure with 5-6 nodes]",
-   options:["A. (sequence A)","B. (sequence B)","C. (sequence C)","D. (sequence D)"],
-   answer:"C"},
-
-  {id:"2-18", type:"mc",
-   text:"Which one of the following is a possible postorder traversal sequence of a binary search tree?",
-   options:["A. 2 4 1 5 3 7 9 10 8 6","B. 2 4 1 5 3 7 10 9 8 6","C. 2 1 4 5 3 7 10 9 8 6","D. 2 1 4 5 3 10 7 9 8 6"],
-   answer:"C"},
-
-  {id:"2-19", type:"mc",
-   text:"Part of DFS tree for articulation points with Num(v) marked. Back edges not shown. Which situation is impossible? [DFS tree: V2(2) root, children V3(3), V5(8). V3->V4(7). V5->V6(9), V7(10).]",
-   options:["A. low(v3) is equal to low(v5)","B. low(v5) is greater than low(v7)","C. low(v7) is 2","D. low(v4) is 1"],
-   answer:"B"},
-
-  {id:"2-20", type:"mc",
-   text:"Given max-3-heap in level-order: {88, 76, 65, 82, 68, 46, 52, 44, 62, 33, 75, 28, 55, 60}. Convert to min-3-heap by linear build-heap, then DeleteMin. How many nodes remain unmoved vs original positions?",
-   options:["A. 2","B. 3","C. 4","D. 5"],
-   answer:"A"},
-];
-
-// ============================================================
-// COMBINED EXPORT
-// ============================================================
-
-const allQuestions = {
-  mockExam: mockExam,
-  actualExam: actualExam
-};
-
-const flatList = [
-  ...mockExam.map(q => ({...q, source: "mock", id: "mock_" + q.id})),
-  ...actualExam.map(q => ({...q, source: "actual", id: "actual_" + q.id}))
-];
-
-// ===== 2018-2019 Fill+Code =====
-// ============================================================
-// 2018-2019 FDS Final Exam - Fill-in-the-blank & Code Questions
-// Extracted from:
-//   Mock: 2018-19秋冬《数据结构基础》期末模拟练习
-//   Actual: 2018-2019年期末考试试卷
-// ============================================================
-
-// ---------- MOCK EXAM: Fill-in-the-blank (程序填空题, Section 5, 12 pts) ----------
-const exam1819_mock_fill = [
-  {
-    id: "5-1",
-    type: "fill",
-    text: `The function is to find the K-th smallest element in a list A of N elements. The function BuildMaxHeap(H, K) is to arrange elements H[1]...H[K] into a max-heap. Please complete the following program.
-
-ElementType FindKthSmallest ( int A[], int N, int K )
-{   /* it is assumed that K<=N */
-    ElementType *H;
-    int i, next, child;
-
-    H = (ElementType *)malloc((K+1)*sizeof(ElementType));
-    for ( i=1; i<=K; i++ ) H[i] = A[i-1];
-    BuildMaxHeap(H, K);
-
-    for ( next=K; next<N; next++ ) {
-        H[0] = A[next];
-        if ( H[0] < H[1] ) {
-            for ( i=1; i*2<=K; i=child ) {
-                child = i*2;
-                if ( child!=K && ___(1)___ ) child++;
-                if ( ___(2)___ )
-                    H[i] = H[child];
-                else break;
-            }
-            H[i] = H[0];
-        }
-    }
-    return H[1];
-}`,
-    blanks: ["H[child+1]>H[child]", "H[0]<H[child]"],
-    answer: "H[child+1]>H[child]; H[0]<H[child]"
-  },
-  {
-    id: "5-2",
-    type: "fill",
-    text: `The function is to find the K-th largest element in a list A of N elements. The initial function call is Qselect(A, K, 0, N-1). Please complete the following program.
-
-ElementType Qselect( ElementType A[], int K, int Left, int Right )
-{
-    ElementType Pivot = A[Left];
-    int L = Left, R = Right+1;
-
-    while (1) {
-        while ( A[++L] > Pivot ) ;
-        ___(1)___;
-        if ( L < R ) Swap( &A[L], &A[R] );
-        else break;
-    }
-    Swap( &A[Left], &A[R] );
-    if ( K < (L-Left) )
-        return Qselect(A, K, Left, R-1);
-    else if ( K > (L-Left) )
-        ___(2)___;
-    else
-        return Pivot;
-}`,
-    blanks: ["while(A[--R]<Pivot)", "return Qselect(A,K-(L-Left),L+1,Right)"],
-    answer: "while(A[--R]<Pivot); return Qselect(A,K-(L-Left),L+1,Right)"
-  }
-];
-
-// ---------- MOCK EXAM: Code / Function questions (函数题, Section 6, 8 pts) ----------
-const exam1819_mock_code = [
-  {
-    id: "6-1",
-    type: "code",
-    text: `Is Topological Order (8 pts)
-
-Write a program to test if a given sequence Seq is a topological order of a given graph Graph.
-
-Format of functions:
-bool IsTopSeq( LGraph Graph, Vertex Seq[] );
-
-where LGraph is defined as:
-typedef struct AdjVNode *PtrToAdjVNode;
-struct AdjVNode{
-    Vertex AdjV;
-    PtrToAdjVNode Next;
-};
-
-typedef struct Vnode{
-    PtrToAdjVNode FirstEdge;
-} AdjList[MaxVertexNum];
-
-typedef struct GNode *PtrToGNode;
-struct GNode{
-    int Nv;
-    int Ne;
-    AdjList G;
-};
-typedef PtrToGNode LGraph;
-
-The function IsTopSeq must return true if Seq does correspond to a topological order; otherwise return false.
-Note: Although the vertices are numbered from 1 to MaxVertexNum, they are indexed from 0 in the LGraph structure.`,
-    answer: `bool IsTopSeq( LGraph Graph, Vertex Seq[] ){
-    int in[MaxVertexNum];
-    int i;
-    PtrToAdjVNode temp;
-    for(i=0;i<MaxVertexNum;i++) in[i]=0;
-    for(i=0;i<Graph->Nv;i++){
-        temp=Graph->G[i].FirstEdge;
-        while(temp){
-            in[temp->AdjV]++;
-            temp=temp->Next;
-        }
-    }
-    for(i=0;i<Graph->Nv;i++){
-        if(in[Seq[i]-1]!=0) return false;
-        temp=Graph->G[Seq[i]-1].FirstEdge;
-        while(temp){
-            in[temp->AdjV]--;
-            temp=temp->Next;
-        }
-    }
-    return true;
-}`
-  }
-];
-
-// ---------- ACTUAL EXAM: Fill-in-the-blank (程序填空题, Section 5) ----------
-const exam1819_actual_fill = [
-  {
-    id: "5-1",
-    type: "fill",
-    text: `The function is to find the K-th smallest element in a list A of N elements. The function BuildMaxHeap(H, K) is to arrange elements H[1]...H[K] into a max-heap. Please complete the following program.
-
-ElementType FindKthSmallest ( int A[], int N, int K )
-{   /* it is assumed that K<=N */
-    ElementType *H;
-    int i, next, child;
-
-    H = (ElementType *)malloc((K+1)*sizeof(ElementType));
-    for ( i=1; i<=K; i++ ) H[i] = A[i-1];
-    BuildMaxHeap(H, K);
-
-    for ( next=K; next<N; next++ ) {
-        H[0] = A[next];
-        if ( H[0] < H[1] ) {
-            for ( i=1; i*2<=K; i=child ) {
-                child = i*2;
-                if ( child!=K && ___(1)___ ) child++;
-                if ( ___(2)___ )
-                    H[i] = H[child];
-                else break;
-            }
-            H[i] = H[0];
-        }
-    }
-    return H[1];
-}`,
-    blanks: ["H[child+1]>H[child]", "H[0]<H[child]"],
-    answer: "H[child+1]>H[child]; H[0]<H[child]"
-  },
-  {
-    id: "5-2",
-    type: "fill",
-    text: `The function is to find the K-th largest element in a list A of N elements. The initial function call is Qselect(A, K, 0, N-1). Please complete the following program.
-
-ElementType Qselect( ElementType A[], int K, int Left, int Right )
-{
-    ElementType Pivot = A[Left];
-    int L = Left, R = Right+1;
-
-    while (1) {
-        while ( A[++L] > Pivot ) ;
-        ___(1)___;
-        if ( L < R ) Swap( &A[L], &A[R] );
-        else break;
-    }
-    Swap( &A[Left], &A[R] );
-    if ( K < (L-Left) )
-        return Qselect(A, K, Left, R-1);
-    else if ( K > (L-Left) )
-        ___(2)___;
-    else
-        return Pivot;
-}`,
-    blanks: ["while(A[--R]<Pivot)", "return Qselect(A,K-(L-Left),L+1,Right)"],
-    answer: "while(A[--R]<Pivot); return Qselect(A,K-(L-Left),L+1,Right)"
-  }
-];
-
-// ---------- ACTUAL EXAM: Code / Function questions (函数题, Section 6, 8 pts) ----------
-const exam1819_actual_code = [
-  {
-    id: "6-1",
-    type: "code",
-    text: `Is Topological Order (8 pts)
-
-Write a program to test if a given sequence Seq is a topological order of a given graph Graph.
-
-Format of functions:
-bool IsTopSeq( LGraph Graph, Vertex Seq[] );
-
-where LGraph is defined as:
-typedef struct AdjVNode *PtrToAdjVNode;
-struct AdjVNode{
-    Vertex AdjV;
-    PtrToAdjVNode Next;
-};
-
-typedef struct Vnode{
-    PtrToAdjVNode FirstEdge;
-} AdjList[MaxVertexNum];
-
-typedef struct GNode *PtrToGNode;
-struct GNode{
-    int Nv;
-    int Ne;
-    AdjList G;
-};
-typedef PtrToGNode LGraph;
-
-The function IsTopSeq must return true if Seq does correspond to a topological order; otherwise return false.
-Note: Although the vertices are numbered from 1 to MaxVertexNum, they are indexed from 0 in the LGraph structure.
-
-Sample Input (for the graph shown in the figure):
-6 8
-1 2
-1 3
-5 2
-5 4
-2 3
-2 6
-3 4
-6 4
-5
-1 5 2 3 6 4
-5 1 2 6 3 4
-5 1 2 3 6 4
-5 2 1 6 3 4
-1 2 3 4 5 6
-
-Sample Output:
-yes
-yes
-yes
-no
-no`,
-    answer: `bool IsTopSeq( LGraph Graph, Vertex Seq[] ){
-    int in[MaxVertexNum];
-    int i;
-    PtrToAdjVNode temp;
-    for(i=0;i<MaxVertexNum;i++) in[i]=0;
-    for(i=0;i<Graph->Nv;i++){
-        temp=Graph->G[i].FirstEdge;
-        while(temp){
-            in[temp->AdjV]++;
-            temp=temp->Next;
-        }
-    }
-    for(i=0;i<Graph->Nv;i++){
-        if(in[Seq[i]-1]!=0) return false;
-        temp=Graph->G[Seq[i]-1].FirstEdge;
-        while(temp){
-            in[temp->AdjV]--;
-            temp=temp->Next;
-        }
-    }
-    return true;
-}`
-  }
-];
-
-// ===== 2020-2021 TF+MC =====
-const exam2021_v1 = [
-  // ========== Section 1: True/False (R1-1 to R1-10) ==========
-  {
-    id: "R1-1",
-    type: "tf",
-    text: "In an undirected acyclic graph G with 4 connected components, the number of edges will be 4 less than the number of vertices.",
-    answer: "T"
-  },
-  {
-    id: "R1-2",
-    type: "tf",
-    text: "In a tree of degree 4, we have n\u2082 + n\u2083 + n\u2084 < n\u2080, where n\u1D62 is the number of degree i nodes for 0 \u2264 i \u2264 4.",
-    answer: "T"
-  },
-  {
-    id: "R1-3",
-    type: "tf",
-    text: "An inorder threaded binary tree cannot make the postorder traversal more efficient.",
-    answer: "T"
-  },
-  {
-    id: "R1-4",
-    type: "tf",
-    text: "Given a max-heap with unique keys, there are at least d\u22121 keys larger than any key in level d (the root level is 1).",
-    answer: "T"
-  },
-  {
-    id: "R1-5",
-    type: "tf",
-    text: "Kruskal\u2019s minimum spanning tree algorithm implemented by disjoint set with union-by-rank strategy has O(|E| log |E|) time complexity. Further optimization by introducing path compression improves it to O(|E| \u03B1(|E|, |V|)) where \u03B1 is the functional inverse of Ackermann\u2019s function.",
-    answer: "F"
-  },
-  {
-    id: "R1-6",
-    type: "tf",
-    text: "Quadratic probing isn\u2019t equivalent to double hashing with a secondary hash function of Hash\u2082(k) = k.",
-    answer: "T"
-  },
-  {
-    id: "R1-7",
-    type: "tf",
-    text: "{5, 2, 9, 18, 14, 16, 72} cannot be the result after the second run of quick sort (assuming the pivot is chosen randomly).",
-    answer: "F"
-  },
-  {
-    id: "R1-8",
-    type: "tf",
-    text: "Let n be a positive integer. The time complexity of the following function is \u0398(n\u00B2). void func(int n) { int i, j, k; for (i=1; i<=n; i++) for (j=1; j<=i; j++) for (k=1; k<=j; k++) x = x+1; }",
-    answer: "F"
-  },
-  {
-    id: "R1-9",
-    type: "tf",
-    text: "If a circular queue is implemented with an array, the value of front may be greater than that of rear.",
-    answer: "T"
-  },
-  {
-    id: "R1-10",
-    type: "tf",
-    text: "Apply Shell sort on the sequence (8, 3, 9, 11, 2, 1, 4, 7, 5, 10, 6). After the first run the sequence becomes (1, 3, 7, 5, 2, 6, 4, 9, 11, 10, 8) and after the second run the sequence becomes (1, 2, 6, 4, 3, 7, 5, 8, 11, 10, 9). The increments used in the first and second runs are 5 and 3, respectively.",
-    answer: "T"
-  },
-
-  // ========== Section 2: Multiple Choice (R2-1 to R2-20) ==========
-  {
-    id: "R2-1",
-    type: "mc",
-    text: "The array representation of the disjoint sets is given by S[] with S[i] being initialized to \u22121 for all i. Please list the resulting array elements after invoking: union(1,2), union(3,4), union(3,5), union(1,7), union(3,6), union(8,9), union(1,8), union(1,3), and union(9,10). Assume that union-by-size and find-with-path-compression are used, and the elements are numbered from 1 to 10.",
-    options: [
-      "A. {-3, 1, -4, 3, 3, 3, 1, -2, 8, -1}",
-      "B. {-9, 1, 1, 3, 3, 3, 1, 1, 1, 1}",
-      "C. {-9, 1, 1, 3, 3, 3, 1, 1, 8, -1}",
-      "D. {-10, 1, 1, 3, 3, 3, 1, 1, 1, 1}"
-    ],
-    answer: "D"
-  },
-  {
-    id: "R2-2",
-    type: "mc",
-    text: "Given a binary tree with the inorder traversal sequence (3, 1, 2, 5, 4) and the tree shape shown in the figure (root with a left leaf child and a right internal node that has two leaf children), which of the following statements is FALSE?",
-    options: [
-      "A. 5 is the right child of 2",
-      "B. 1 is the root",
-      "C. 3 is a leaf node",
-      "D. 4 is the right child of 5"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-3",
-    type: "mc",
-    text: "For the given directed weighted graph of 6 vertices (V1\u2013V6), which one of the following sets of vertices satisfies that the earliest completion time of every member is equal to its latest completion time? [Graph: V1\u2192V2(4), V1\u2192V4(3), V2\u2192V3(3), V3\u2192V5(2), V3\u2192V6(4), V4\u2192V3(5), V4\u2192V6(11), V5\u2192V6(3)]",
-    options: [
-      "A. V1 V2 V6",
-      "B. V1 V2 V5",
-      "C. V1 V4 V6",
-      "D. V1 V5 V6"
-    ],
-    answer: "C"
-  },
-  {
-    id: "R2-4",
-    type: "mc",
-    text: "Let n be a non-negative integer representing the size of input. The time complexity of the following piece of code is: void func(int n) { int i = 1; while(i <= n) i = i*2; }",
-    options: [
-      "A. O(n)",
-      "B. O(n\u00B9\u2044\u00B2)",
-      "C. O(log\u2082 n)",
-      "D. O(n\u00B2)"
-    ],
-    answer: "C"
-  },
-  {
-    id: "R2-5",
-    type: "mc",
-    text: "Given a hash table of size 13 with the hash function h(x) = x % 13 and the secondary hash function h\u2082(x) = (x % 11) + 1. The double hashing probe sequence is h_i(x) = (h(x) + i \u00D7 h\u2082(x)) % 13 for i = 1, 2, ..., 12. Insert the sequence {92, 81, 58, 21, 57, 45, 161, 38, 117} one by one into the hash table. Which number ends up at index 6?",
-    options: [
-      "A. 58",
-      "B. 81",
-      "C. 57",
-      "D. 21"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-6",
-    type: "mc",
-    text: "A binary tree with 1325 nodes must have a height ___. (Assume the height of a single node tree is 0.)",
-    options: [
-      "A. in the range [10, 1324]",
-      "B. in the range [10, 1325]",
-      "C. in the range [11, 662]",
-      "D. in the range [9, 1324]"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-7",
-    type: "mc",
-    text: "Let us convert a general tree T into a binary tree BT. Suppose that there are n\u2080 leaf nodes in T and m\u2080 leaf nodes in BT. Which of the following relationship between n\u2080 and m\u2080 is true?",
-    options: [
-      "A. n\u2080 \u2264 m\u2080",
-      "B. n\u2080 \u2265 m\u2080",
-      "C. n\u2080 = m\u2080",
-      "D. cannot be determined"
-    ],
-    answer: "B"
-  },
-  {
-    id: "R2-8",
-    type: "mc",
-    text: "Among the following sorting methods, which can determine the final position of at least one element within the sorted list after each run? (1) selection sort (2) Shell sort (3) merge sort (4) heap sort (5) quick sort",
-    options: [
-      "A. 1, 4, 5",
-      "B. 1, 3, 5",
-      "C. 1, 2, 5",
-      "D. 1, 4"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-9",
-    type: "mc",
-    text: "For the given weighted undirected graph with vertices A\u2013G and edges A\u2013B(3), A\u2013C(3), A\u2013D(4), B\u2013D(1), B\u2013E(2), C\u2013D(5), C\u2013F(6), D\u2013E(6), D\u2013F(5), D\u2013G(6), F\u2013G(4), E\u2013G(5), which of the following sequences of edges could be collected by Prim\u2019s algorithm?",
-    options: [
-      "A. Starting from A: (A,B) \u2192 (B,D) \u2192 (B,E) \u2192 (A,C) \u2192 (D,F) \u2192 (F,G)",
-      "B. Starting from B: (B,D) \u2192 (B,E) \u2192 (A,B) \u2192 (A,C) \u2192 (F,G) \u2192 (D,F)",
-      "C. Starting from B: (B,D) \u2192 (A,D) \u2192 (A,B) \u2192 (B,E) \u2192 (E,G) \u2192 (F,G)",
-      "D. Starting from A: (A,C) \u2192 (C,D) \u2192 (D,F) \u2192 (F,G) \u2192 (E,G) \u2192 (B,E)"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-10",
-    type: "mc",
-    text: "How many articulation points are there in the undirected graph with 11 vertices A\u2013K and edges: A\u2013B, B\u2013C, A\u2013D, B\u2013E, D\u2013E, E\u2013H, E\u2013I, H\u2013G, H\u2013J, G\u2013K, I\u2013F?",
-    options: [
-      "A. 3",
-      "B. 2",
-      "C. 5",
-      "D. 4"
-    ],
-    answer: "C"
-  },
-  {
-    id: "R2-11",
-    type: "mc",
-    text: "If a complete binary tree with 2000 nodes is represented by an array (root index is 1), then the index of the lowest (deepest) common ancestor of the node at index 910 and the node at index 480 is ___.",
-    options: [
-      "A. 30",
-      "B. 56",
-      "C. 7",
-      "D. 14"
-    ],
-    answer: "C"
-  },
-  {
-    id: "R2-12",
-    type: "mc",
-    text: "Given the binary search tree shown in the figure (root 11, right child 15, left child of 15 is 12, right child of 12 is 14, left child of 14 is 13), which of the following insertion orders produces this tree?",
-    options: [
-      "A. 11 15 12 14 13",
-      "B. 11 12 13 14 15",
-      "C. 11 15 13 14 12",
-      "D. 12 15 11 14 13"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-13",
-    type: "mc",
-    text: "Push 4 characters \u201Coppo\u201D onto a stack. In how many different ways can we pop these characters and still obtain \u201Coppo\u201D?",
-    options: [
-      "A. 6",
-      "B. 4",
-      "C. 5",
-      "D. 3"
-    ],
-    answer: "D"
-  },
-  {
-    id: "R2-14",
-    type: "mc",
-    text: "To obtain an ascending sequence, which of the following sorting methods gives {16, 17, 20, 7, 8, 10, 28, 5, 3} after 2 runs?",
-    options: [
-      "A. selection sort",
-      "B. quick sort",
-      "C. merge sort",
-      "D. insertion sort"
-    ],
-    answer: "D"
-  },
-  {
-    id: "R2-17",
-    type: "mc",
-    text: "A \u201Cfull tree\u201D of degree 3 (every non-leaf node has 3 children) has 31 nodes. Then its height h is at most ___. Note: h = 0 for a single node tree.",
-    options: [
-      "A. 10",
-      "B. 11",
-      "C. cannot be determined",
-      "D. 9"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-18",
-    type: "mc",
-    text: "Which of the following is the sufficient and necessary condition that an undirected connected graph has an Euler circuit?",
-    options: [
-      "A. All the vertices have even degrees",
-      "B. At most 1 vertex has an odd degree",
-      "C. At most 2 vertices have odd degrees",
-      "D. Exactly 2 vertices have odd degrees"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-19",
-    type: "mc",
-    text: "Which one of the following statements is FALSE about a tree?",
-    options: [
-      "A. Every node in a nonempty tree is the root of some subtree.",
-      "B. The degree of a tree is equal to the depth of the tree.",
-      "C. When converting a tree into a binary tree using FirstChild-NextSibling representation, the root of the binary tree must be of degree 1.",
-      "D. Sibling nodes share the same parent."
-    ],
-    answer: "B"
-  },
-  {
-    id: "R2-20",
-    type: "mc",
-    text: "When Dijkstra\u2019s algorithm is used to find the shortest paths from v\u2081 to every other vertex in an undirected graph G, a distance set dist[v] is maintained for every vertex v. Suppose that the destinations are obtained in the order of {v\u2082, v\u2083, \u22EF, v\u2099}. If there is a vertex w in G so that dist[w] is decreased during every iteration (except the last one) of the algorithm, how many of the following statements are correct? (1) w is adjacent to every other vertex. (2) (v\u2081, w) (if it exists) is the longest edge among all the edges that are adjacent to w. (3) Such a vertex w does not exist.",
-    options: [
-      "A. 3",
-      "B. 0",
-      "C. 2",
-      "D. 1"
-    ],
-    answer: "C"
-  }
-];
-
-const exam2021_v2 = [
-  // ========== Section 1: True/False (R1-1 to R1-4) ==========
-  {
-    id: "R1-1",
-    type: "tf",
-    text: "Given two sorted lists L1 and L2, the fastest algorithm for computing L1 \u222A L2 has time complexity \u0398(N log N).",
-    answer: "F"
-  },
-  {
-    id: "R1-2",
-    type: "tf",
-    text: "The time complexity of Binary Search will be the same no matter we store the elements in an array or a linked list.",
-    answer: "F"
-  },
-  {
-    id: "R1-3",
-    type: "tf",
-    text: "In Union/Find algorithm, if Unions are done by size, the depth of any node must be no more than N/2, but not O(log N).",
-    answer: "F"
-  },
-  {
-    id: "R1-4",
-    type: "tf",
-    text: "The major task of algorithm analysis is to analyze the time complexity and the space complexity.",
-    answer: "T"
-  },
-
-  // ========== Section 2: Multiple Choice (R2-1 to R2-12) ==========
-  {
-    id: "R2-1",
-    type: "mc",
-    text: "Suppose that a polynomial is represented by a linked list storing its non-zero terms. Given two polynomials with N\u2081 and N\u2082 non-zero terms, and the highest exponents being M\u2081 and M\u2082, respectively. Then the time complexity for adding them up is:",
-    options: [
-      "A. O(N\u2081 + N\u2082)",
-      "B. O(M\u2081 + M\u2082)",
-      "C. O(M\u2081 \u00D7 M\u2082)",
-      "D. O(N\u2081 \u00D7 N\u2082)"
-    ],
-    answer: "A"
-  },
-  {
-    id: "R2-2",
-    type: "mc",
-    text: "Let T be a tree created by union-by-size with N nodes, then the height of T can be:",
-    options: [
-      "A. as large as N",
-      "B. at least log\u2082(N) + 1",
-      "C. at most log\u2082(N) + 1",
-      "D. anything that is greater than 1"
-    ],
-    answer: "C"
-  },
-  {
-    id: "R2-3",
-    type: "mc",
-    text: "Which of the following functions has the fastest growth?",
-    options: [
-      "A. N log N\u00B2",
-      "B. N\u00B3",
-      "C. N\u00B2 log N",
-      "D. N (log N)\u2074"
-    ],
-    answer: "B"
-  },
-  {
-    id: "R2-4",
-    type: "mc",
-    text: "Push and pop {1, 2, 3, 4, 5, 6, 7} sequentially into then out of a stack. Suppose that each number is pushed into a queue right after it gets out of the stack, and the dequeue sequence is {1, 3, 5, 6, 4, 7, 2}. If both the stack and the queue are initially empty, then the minimum size of the stack must be:",
-    options: [
-      "A. 2",
-      "B. 4",
-      "C. 1",
-      "D. 3"
-    ],
-    answer: "D"
-  },
-  {
-    id: "R2-5",
-    type: "mc",
-    text: "For a non-empty circular doubly linked list, with h and t pointing to its head and tail nodes, respectively, the TRUE statement is:",
-    options: [
-      "A. h->next == t",
-      "B. t->next == h->next",
-      "C. h->pre == NULL",
-      "D. t->next == h"
-    ],
-    answer: "D"
-  },
-  {
-    id: "R2-6",
-    type: "mc",
-    text: "The array representation of the disjoint sets is given by {2, \u22124, 2, 2, \u22123, 5, 6, 9, \u22122}. The elements are numbered from 1 to 9. After invoking Union(Find(7), Find(9)) with union-by-size, which elements will be changed in the resulting array?",
-    options: [
-      "A. elements of index 7 and 9",
-      "B. elements of index 5 and 9",
-      "C. elements of index 5 and 7",
-      "D. elements of index 5, 7 and 9"
-    ],
-    answer: "D"
-  },
-  {
-    id: "R2-7",
-    type: "mc",
-    text: "Suppose that an array of size 6 is used to store a circular queue, and the values of front and rear are 0 and 4, respectively. Now after 2 dequeues and 2 enqueues, what will the values of front and rear be?",
-    options: [
-      "A. 2 and 6",
-      "B. 2 and 0",
-      "C. 2 and 2",
-      "D. 2 and 4"
-    ],
-    answer: "B"
-  },
-  {
-    id: "R2-8",
-    type: "mc",
-    text: "Given the binary search tree with root 12, left child 8, right child 18, left child of 18 is 15, and right child of 18 is 21, which one of the following insertion sequences is IMPOSSIBLE to produce this tree?",
-    options: [
-      "A. 12, 8, 18, 21, 15",
-      "B. 12, 18, 15, 8, 21",
-      "C. 12, 18, 8, 21, 15",
-      "D. 12, 8, 15, 18, 21"
-    ],
-    answer: "D"
-  },
-  {
-    id: "R2-9",
-    type: "mc",
-    text: "Which one of the following is a possible postorder traversal sequence of a binary search tree?",
-    options: [
-      "A. 2 4 1 5 3 7 10 9 8 6",
-      "B. 2 1 4 5 3 7 10 9 8 6",
-      "C. 2 4 1 5 3 7 9 10 8 6",
-      "D. 2 1 4 5 3 10 7 9 8 6"
-    ],
-    answer: "B"
-  },
-  {
-    id: "R2-10",
-    type: "mc",
-    text: "Given the binary tree shown in the figure with preorder traversal [E, D, A, F, H, C, B, G] (E is root, D is left child of E, C is right child of E, A is left child of D, A has children F and H, C has children B and G), the node(s) on the same level of A must be:",
-    options: [
-      "A. C and G",
-      "B. C",
-      "C. B and G",
-      "D. F and H"
-    ],
-    answer: "C"
-  },
-  {
-    id: "R2-11",
-    type: "mc",
-    text: "For an in-order threaded binary tree, if the pre-order and in-order traversal sequences are B E A C F D and A E C B D F respectively, which pair of nodes\u2019 left links are both threads?",
-    options: [
-      "A. C and F",
-      "B. E and F",
-      "C. B and E",
-      "D. C and D"
-    ],
-    answer: "D"
-  },
-  {
-    id: "R2-12",
-    type: "mc",
-    text: "The following binary tree is called an expression tree. Which one is the arithmetic expression that this tree represents? [Tree: root is /, left subtree root is + with children ++(A,B) and C, right subtree root is + with children *(D,E) and -(F,G)]",
-    options: [
-      "A. A + B + C / D * E + F - G",
-      "B. (A + B + C) / (D * E + (F - G))",
-      "C. A + B + C / (D * E) + (F - G)",
-      "D. (A + B + C) / (D * E) + (F - G)"
-    ],
-    answer: "B"
-  }
-];
-
-// ===== 2020-2021 Fill+Code =====
-// 2020-2021 FDS Final Exam - Fill-in-the-blank & Programming Questions
-// v1 = 甲卷, v2 = 乙卷
-
-// ============================================================
-// v1 (甲卷) - Section 5: Fill-in-the-blank (程序填空题)
-// ============================================================
-const exam2021_v1_fill = [
-  {
-    id: "5-1",
-    type: "fill",
-    text: "R5-1 (6 pts) The function TopSort is to produce a topological ordering of a directed graph represented by an adjacency matrix a[NUM][NUM], using a stack S[NUM]. The output ordering is stored in TopNum[NUM]. Please fill in the blanks.\n\n" +
-      "void TopSort(int a[NUM][NUM], int TopNum[NUM])\n" +
-      "{\n" +
-      "    int S[NUM], Indegree[NUM];\n" +
-      "    int Counter = 0, top, n, i, j;\n" +
-      "    int V;\n" +
-      "    top = -1;\n" +
-      "    n = NUM;\n" +
-      "    for (j=0; j<n; j++) {\n" +
-      "        Indegree[j] = 0;\n" +
-      "        for (i=0; i<n; i++)\n" +
-      "            if (a[i][j] != __(1)__) Indegree[j]++;\n" +
-      "        if (Indegree[j] == 0) S[++top] = j;\n" +
-      "    }\n" +
-      "    while (top >= 0) {\n" +
-      "        V = S[top--];\n" +
-      "        TopNum[V] = ++Counter;\n" +
-      "        for (j=0; j<n; j++)\n" +
-      "            if (a[V][j] != 0)\n" +
-      "                if (__(2)__ == 0) S[++top] = j;\n" +
-      "    }\n" +
-      "    if (Counter != n) printf(\"Graph has a cycle\");\n" +
-      "}",
-    blanks: [
-      "0",
-      "--Indegree[j]"
-    ],
-    answer: "0; --Indegree[j]"
-  },
-  {
-    id: "5-2",
-    type: "fill",
-    text: "R5-2 (6 pts) The function Heapsort is to sort the array A in descending order. The function Swap(&A[0], &A[i]) is to exchange A[0] and A[i]. Please complete the following program.\n\n" +
-      "#define leftchild(i) (2*(i)+1)\n\n" +
-      "void PercDown(ElementType A[], int i, int N)\n" +
-      "{\n" +
-      "    int child;\n" +
-      "    ElementType tmp;\n" +
-      "    for (tmp = A[i]; leftchild(i) < N; i = child) {\n" +
-      "        child = leftchild(i);\n" +
-      "        if (child != N-1 && __(1)__) child++;\n" +
-      "        if (tmp > A[child]) A[i] = A[child];\n" +
-      "        else break;\n" +
-      "    }\n" +
-      "    A[i] = tmp;\n" +
-      "}\n\n" +
-      "void Heapsort(ElementType A[], int N)\n" +
-      "{\n" +
-      "    int i;\n" +
-      "    for (i = N/2; i >= 0; i--) PercDown(A, i, N);\n" +
-      "    for (i = N-1; i > 0; i--) {\n" +
-      "        Swap(&A[0], &A[i]);\n" +
-      "        PercDown(A, __(2)__);\n" +
-      "    }\n" +
-      "}",
-    blanks: [
-      "A[child] < A[child+1]",
-      "0, i"
-    ],
-    answer: "A[child] < A[child+1]; 0, i"
-  }
-];
-
-// ============================================================
-// v1 (甲卷) - Section 6: Programming (函数题/编程题)
-// ============================================================
-const exam2021_v1_code = [
-  {
-    id: "6-1",
-    type: "code",
-    text: "R6-1 Print the left subtree of X in BST (8 pts)\n\n" +
-      "Given a binary search tree T, you are supposed to output all the elements in the left subtree of X, in ascending order.\n\n" +
-      "Function definition:\n" +
-      "void print_left_subtree(Tree T, int X);\n\n" +
-      "where Tree is defined as:\n" +
-      "typedef struct TreeNode *Tree;\n" +
-      "struct TreeNode {\n" +
-      "    int element;\n" +
-      "    Tree left;\n" +
-      "    Tree right;\n" +
-      "};\n\n" +
-      "Sample Input:\n" +
-      "7\n" +
-      "90 80 91 55 70 85 92\n" +
-      "80\n\n" +
-      "Sample Output (for the BST with root 90, left child 80, right child 91, etc.):\n" +
-      "55 70\n\n" +
-      "For an empty tree, output: empty tree\n" +
-      "In case X is not found in T, output: x not found\n" +
-      "(where the letter 'x' is NOT the value of X)",
-    answer: "void print_left_subtree(Tree T, int X) {\n" +
-      "    if (!T) { printf(\"empty tree\\n\"); return; }\n" +
-      "    /* Find node X in BST */\n" +
-      "    Tree p = T;\n" +
-      "    while (p) {\n" +
-      "        if (X < p->element) p = p->left;\n" +
-      "        else if (X > p->element) p = p->right;\n" +
-      "        else break;\n" +
-      "    }\n" +
-      "    if (!p) { printf(\"x not found\\n\"); return; }\n" +
-      "    /* In-order traversal of left subtree of p */\n" +
-      "    if (!p->left) return;\n" +
-      "    /* Use a stack or recursion for in-order traversal */\n" +
-      "    Tree stack[100]; int top = -1;\n" +
-      "    Tree cur = p->left;\n" +
-      "    int first = 1;\n" +
-      "    while (cur || top >= 0) {\n" +
-      "        while (cur) { stack[++top] = cur; cur = cur->left; }\n" +
-      "        cur = stack[top--];\n" +
-      "        if (!first) printf(\" \");\n" +
-      "        printf(\"%d\", cur->element);\n" +
-      "        first = 0;\n" +
-      "        cur = cur->right;\n" +
-      "    }\n" +
-      "    printf(\"\\n\");\n" +
-      "}"
-  }
-];
-
-// ============================================================
-// v2 (乙卷) - Section 5: Fill-in-the-blank (程序填空题)
-// ============================================================
-const exam2021_v2_fill = [
-  {
-    id: "5-1",
-    type: "fill",
-    text: "R5-1 (12 pts) The function is to turn an array A[] of N elements into a max-heap. Please fill in the blanks.\n\n" +
-      "#define leftchild(i) (2*(i)+1)\n\n" +
-      "void BuildMaxHeap(ElementType A[], int N)\n" +
-      "{\n" +
-      "    int i, j, child;\n" +
-      "    ElementType Tmp;\n" +
-      "    for (i = (N-1)/2; i >= 0; i--) {\n" +
-      "        j = i;\n" +
-      "        for (Tmp = A[j]; leftchild(j) < N; j = child) {\n" +
-      "            child = leftchild(j);\n" +
-      "            if (__(1)__) child++;\n" +
-      "            if (__(2)__) A[j] = A[child];\n" +
-      "            else break;\n" +
-      "        }\n" +
-      "        __(3)__ = Tmp;\n" +
-      "    }\n" +
-      "}",
-    blanks: [
-      "child != N-1 && A[child] < A[child+1]",
-      "Tmp < A[child]",
-      "A[j]"
-    ],
-    answer: "child != N-1 && A[child] < A[child+1]; Tmp < A[child]; A[j]"
-  }
-];
-
-// ============================================================
-// v2 (乙卷) - Section 6: Programming (函数题/编程题)
-// ============================================================
-const exam2021_v2_code = [
-  {
-    id: "6-1",
-    type: "code",
-    text: "R6-1 Level-order Traversal (20 pts)\n\n" +
-      "Write a routine to list out the nodes of a binary tree in \"level-order\". List the root, then nodes at depth 1, followed by nodes at depth 2, and so on. You must do this in linear time.\n\n" +
-      "Function definition:\n" +
-      "void Level_order(Tree T, void (*visit)(Tree ThisNode));\n\n" +
-      "where Tree is defined as:\n" +
-      "typedef struct TreeNode *Tree;\n" +
-      "struct TreeNode {\n" +
-      "    ElementType Element;\n" +
-      "    Tree Left;\n" +
-      "    Tree Right;\n" +
-      "};\n\n" +
-      "Sample program of judge:\n" +
-      "#include <stdio.h>\n" +
-      "#include <stdlib.h>\n" +
-      "#define MaxTree 10\n" +
-      "typedef int ElementType;\n" +
-      "typedef struct TreeNode *Tree;\n" +
-      "struct TreeNode { ElementType Element; Tree Left; Tree Right; };\n" +
-      "Tree BuildTree(); /* details omitted */\n" +
-      "void PrintNode(Tree NodePtr) { printf(\" %d\", NodePtr->Element); }\n" +
-      "void Level_order(Tree T, void (*visit)(Tree ThisNode));\n" +
-      "int main()\n" +
-      "{\n" +
-      "    Tree T = BuildTree();\n" +
-      "    printf(\"Level-order:\");\n" +
-      "    Level_order(T, PrintNode);\n" +
-      "    return 0;\n" +
-      "}\n\n" +
-      "Sample Input:\n" +
-      "A tree with root 3, left child 5, right child 6, etc.\n\n" +
-      "Sample Output:\n" +
-      "Level-order: 3 5 6 1 8 10 9",
-    answer: "void Level_order(Tree T, void (*visit)(Tree ThisNode)) {\n" +
-      "    if (!T) return;\n" +
-      "    Tree Q[MaxTree];\n" +
-      "    int front = 0, rear = 0;\n" +
-      "    Q[rear++] = T;\n" +
-      "    while (front != rear) {\n" +
-      "        Tree node = Q[front++];\n" +
-      "        visit(node);\n" +
-      "        if (node->Left) Q[rear++] = node->Left;\n" +
-      "        if (node->Right) Q[rear++] = node->Right;\n" +
-      "    }\n" +
-      "}"
-  }
-];
-
-// ===== 2023-2024 TF+MC =====
+exam2223_mc.find(q => q.id === "R2-7").answer = "A";
+exam2223_mc.find(q => q.id === "R2-9").answer = "B";
+exam2223_mc.find(q => q.id === "R2-11").answer = "B";
+
+// 2023-2024 data
 const exam2324 = [
   // ========== TRUE/FALSE QUESTIONS (Section 1) ==========
 
@@ -2782,7 +824,6 @@ const exam2324 = [
    answer:"D"},
 ];
 
-// ===== 2023-2024 Fill+Code =====
 const exam2324_fill = [
   {
     id: "5-2-2",
@@ -2990,44 +1031,41 @@ void GetPath(BinarySearchTree root, int path[MAXN][MAXN], int height) {
   }
 ];
 
-// ===== 2024-2025 TF+MC =====
 
+// 2024-2025 data
 const exam2425_tf = [
-  {id:"R1-1",type:"tf",text:"If T is a DFS spanning tree of a graph G, then a vertex v is an articulation point of G iff v is not a leaf of T.",answer:"F"},
-  {id:"R1-2",type:"tf",text:"In an undirected graph, a vertex V is an articulation point iff there exists a pair of vertices u and w (both different from V) so that every path between u and w passes through V.",answer:"T"},
-  {id:"R1-3",type:"tf",text:"Given a min-heap with unique keys, if i < j, then the element p in level i must be smaller than q in level j.",answer:"F"},
-  {id:"R1-4",type:"tf",text:"Suppose that each single node in a disjoint set initially has height 0, the height of the resulting disjoint-set tree formed by performing union-by-height on n nodes may exceed \u230alog\u2082 n\u230b.",answer:"T"},
-  {id:"R1-5",type:"tf",text:"If quadratic probing is used in hashing, then a new element can always be inserted if the hash table is at least half empty.",answer:"F"},
-  {id:"R1-6",type:"tf",text:"After performing one pass of radix sort on {11, 56, 25, 61, 79, 27, 51}, the result could be {11, 25, 27, 51, 56, 61, 79}.",answer:"F"},
-  {id:"R1-7",type:"tf",text:"During the insertion sort process, the order of magnitude of the number of comparisons is independent of the initial state of the sequence.",answer:"F"},
-  {id:"R1-8",type:"tf",text:"114514^N = O(N!)",answer:"T"},
-  {id:"R1-9",type:"tf",text:"If a complete binary tree has n+1 nodes in the last level and n nodes in the second last level, then the total number of nodes in the tree must be 3n.",answer:"T"},
-  {id:"R1-10",type:"tf",text:"If the five integers {1,2,3,4,5} are inserted into an initially empty binary search tree in any order starting with 3, the resulting trees will all have the same height.",answer:"T"}
-];
+  {id:"R1-1",pts:2,type:"tf",text:"If T is a DFS spanning tree of a graph G, then a vertex v is an articulation point of G iff v is not a leaf of T.",answer:"F"},
+  {id:"R1-2",pts:2,type:"tf",text:"In an undirected graph, a vertex V is an articulation point iff there exists a pair of vertices u and w (both different from V) so that every path between u and w passes through V.",answer:"T"},
+  {id:"R1-3",pts:2,type:"tf",text:"Given a min-heap with unique keys, if i < j, then the element p in level i must be smaller than q in level j.",answer:"F"},
+  {id:"R1-4",pts:2,type:"tf",text:"Suppose that each single node in a disjoint set initially has height 0, the height of the resulting disjoint-set tree formed by performing union-by-height on n nodes may exceed \u230alog<sub>2</sub> n\u230b.",answer:"T"},
+  {id:"R1-5",pts:2,type:"tf",text:"If quadratic probing is used in hashing, then a new element can always be inserted if the hash table is at least half empty.",answer:"F"},
+  {id:"R1-6",pts:2,type:"tf",text:"After performing one pass of radix sort on {11, 56, 25, 61, 79, 27, 51}, the result could be {11, 25, 27, 51, 56, 61, 79}.",answer:"F"},
+  {id:"R1-7",pts:2,type:"tf",text:"During the insertion sort process, the order of magnitude of the number of comparisons is independent of the initial state of the sequence.",answer:"F"},
+  {id:"R1-8",pts:2,type:"tf",text:"114514<sup>N</sup> = O(N!)",answer:"T"},
+  {id:"R1-9",pts:2,type:"tf",text:"If a complete binary tree has n+1 nodes in the last level and n nodes in the second last level, then the total number of nodes in the tree must be 3n.",answer:"T"},
+  {id:"R1-10",pts:2,type:"tf",text:"If the five integers {1,2,3,4,5} are inserted into an initially empty binary search tree in any order starting with 3, the resulting trees will all have the same height.",answer:"T"}];
 const exam2425_mc = [
-  {id:"R2-1",type:"mc",text:"Given a tree of degree 3, if there are 49 nodes of degree 2, and 25 nodes of degree 3, then how many leaf nodes are there?",options:["A. 101","B. 100","C. 150","D. 50"],answer:"B"},
-  {id:"R2-2",type:"mc",text:"Which of the following statements is correct regarding a binary search tree storing unique integers?",options:["A. The integers 8 and 9 may be at the same level.","B. If 8 and 10 are at the same level, then 9 must be their parent node.","C. If 8 and 10 are at the same level, then 9 must not be their parent node.","D. None."],answer:"D"},
-  {id:"R2-3",type:"mc",text:"For a binary tree, if its post-order travel sequence is {1, 3, 2, 6, 5, 7, 4}, and its in-order travel sequence is {1, 2, 3, 4, 5, 6, 7}, then which of the following statement is TRUE?",options:["A. This is a complete binary tree.","B. 6 is the parent of 5.","C. This is a binary search tree.","D. 3 is the parent of 2."],answer:"C"},
-  {id:"R2-4",type:"mc",text:"In a doubly linked circular list, how many pointers must be updated to insert q after p?",options:["A. 1","B. 2","C. 3","D. 4"],answer:"D"},
-  {id:"R2-5",type:"mc",text:"Design an algorithm to determine whether the parentheses () in an expression are properly matched. Which data structure is the most suitable?",options:["A. Sequentially stored linear list","B. Queue","C. Stack","D. Heap"],answer:"C"},
-  {id:"R2-6",type:"mc",text:"Suppose that the level-order traversal sequence of a min-heap is {5, 18, 29, 23, 64, 47, 36}. After calling DeleteMin twice, what will be the post-order traversal of the resulting heap?",options:["A. 47, 36, 64, 23, 29","B. 47, 64, 36, 23, 29","C. 47, 64, 29, 36, 23","D. 47, 64, 36, 29, 23"],answer:"D"},
-  {id:"R2-7",type:"mc",text:"In a min-3-heap with 2025 elements, which index is NOT a possible position for the maximum key?",options:["A. 675","B. 676","C. 1012","D. 1013"],answer:"C"},
-  {id:"R2-8",type:"mc",text:"Given the post-order traversal FDEBGCA and the in-order traversal FDBEACG of an in-order threaded binary tree, which pair of nodes' left links are both threads?",options:["A. E and G","B. B and G","C. C and D","D. D and E"],answer:"A"},
-  {id:"R2-9",type:"mc",text:"Operations on an initially empty BST: Insert 50, 30, 70, 20, 40, 60, 80; Delete 50 (replaced by in-order successor); Insert 55. Which node is the in-order predecessor of 60?",options:["A. 30","B. 40","C. 55","D. Does not exist"],answer:"C"},
-  {id:"R2-10",type:"mc",text:"Disjoint set array: {3, 3, 4, 7, 4, -3, -6, 6, 8, -2, 10}. Elements 1-11, root depth=0. After Union(Find(9),Find(11)) and Union(Find(11),Find(3)) with union-by-size and path compression, max depth?",options:["A. 1","B. 2","C. 3","D. 4"],answer:"B"},
-  {id:"R2-11",type:"mc",text:"Which statement about hashing is incorrect?",options:["A. Quadratic probing: can definitely insert if table size 14, 7 cells occupied.","B. If insertion fails, rehashing needed, new size ~2x.","C. Double hashing Hash2(k)=k^2 becomes quadratic probing.","D. Expected probes for insertions = unsuccessful searches in linear probing."],answer:"D"},
-  {id:"R2-12",type:"mc",text:"Insert {26,30,13,17,40,21,22,10} into hash table size 11, H(Key)=Key%11, linear probing. Expected probes for unsuccessful search?",options:["A. 28/11","B. 25/11","C. 27/11","D. 24/11"],answer:"A"},
-  {id:"R2-13",type:"mc",text:"Dijkstra's algorithm with min-priority queue: total time for relaxation step?",options:["A. O(|E|)","B. O(|V|*|E|)","C. O(|V|*log|V|)","D. O(|E|*log|V|)"],answer:"D"},
-  {id:"R2-14",type:"mc",text:"Max-flow: 12 units sent. Residual graph shows capacities. Maximum flow?",options:["A. 12","B. 14","C. 16","D. 20"],answer:"C"},
-  {id:"R2-15",type:"mc",text:"Weakly-connected directed graph: what condition ensures Eulerian Circuit?",options:["A. All vertices have equal in-degree and out-degree.","B. One vertex out-in=1, one in-out=1, rest equal.","C. Two vertices have odd total-degree, rest even.","D. All vertices have even total-degree."],answer:"A"},
-  {id:"R2-16",type:"mc",text:"How many valid topological sorts? Graph: A->B, A->C, A->F, B->D, C->D, D->E, F->E",options:["A. 7","B. 8","C. 9","D. 10"],answer:"B"},
-  {id:"R2-17",type:"mc",text:"Contract each SCC into one vertex. Resulting graph must be:",options:["A. A directed acyclic graph (DAG).","B. A tree.","C. Strongly connected.","D. A complete graph."],answer:"A"},
-  {id:"R2-18",type:"mc",text:"Direct insertion sort: which list requires fewest comparisons?",options:["A. 67,13,20,55,40,27,6,31","B. 6,13,27,20,40,31,55,67","C. 13,20,6,27,31,67,55,40","D. 55,31,40,27,6,13,67,20"],answer:"C"},
-  {id:"R2-19",type:"mc",text:"Min-heap {7,9,14,19,25,20,16,21}, insert 2. Result?",options:["A. {2,14,7,9,25,20,16,21,19}","B. {2,7,14,9,25,20,16,21,19}","C. {2,9,14,7,20,16,21,25,19}","D. {2,7,14,9,25,20,16,21,19}"],answer:"D"},
-  {id:"R2-20",type:"mc",text:"Which is not possible after 2nd pass of quicksort?",options:["A. 3,7,11,9,13,17,19","B. 3,17,11,13,9,7,19","C. 7,3,11,9,17,13,19","D. 9,3,7,11,17,13,19"],answer:"C"}
-];
+  {id:"R2-1",pts:3,type:"mc",text:"Given a tree of degree 3, if there are 49 nodes of degree 2, and 25 nodes of degree 3, then how many leaf nodes are there?",options:["A. 101","B. 100","C. 150","D. 50"],answer:"B"},
+  {id:"R2-2",pts:3,type:"mc",text:"Which of the following statements is correct regarding a binary search tree storing unique integers?",options:["A. The integers 8 and 9 may be at the same level.","B. If 8 and 10 are at the same level, then 9 must be their parent node.","C. If 8 and 10 are at the same level, then 9 must not be their parent node.","D. None."],answer:"D"},
+  {id:"R2-3",pts:3,type:"mc",text:"For a binary tree, if its post-order travel sequence is {1, 3, 2, 6, 5, 7, 4}, and its in-order travel sequence is {1, 2, 3, 4, 5, 6, 7}, then which of the following statement is TRUE?",options:["A. This is a complete binary tree.","B. 6 is the parent of 5.","C. This is a binary search tree.","D. 3 is the parent of 2."],answer:"C"},
+  {id:"R2-4",pts:3,type:"mc",text:"In a doubly linked circular list, how many pointers must be updated to insert q after p?",options:["A. 1","B. 2","C. 3","D. 4"],answer:"D"},
+  {id:"R2-5",pts:3,type:"mc",text:"Design an algorithm to determine whether the parentheses () in an expression are properly matched. Which data structure is the most suitable?",options:["A. Sequentially stored linear list","B. Queue","C. Stack","D. Heap"],answer:"C"},
+  {id:"R2-6",pts:3,type:"mc",text:"Suppose that the level-order traversal sequence of a min-heap is {5, 18, 29, 23, 64, 47, 36}. After calling DeleteMin twice, what will be the post-order traversal of the resulting heap?",options:["A. 47, 36, 64, 23, 29","B. 47, 64, 36, 23, 29","C. 47, 64, 29, 36, 23","D. 47, 64, 36, 29, 23"],answer:"D"},
+  {id:"R2-7",pts:3,type:"mc",text:"In a min-3-heap with 2025 elements, which index is NOT a possible position for the maximum key?",options:["A. 675","B. 676","C. 1012","D. 1013"],answer:"C"},
+  {id:"R2-8",pts:3,type:"mc",text:"Given the post-order traversal FDEBGCA and the in-order traversal FDBEACG of an in-order threaded binary tree, which pair of nodes' left links are both threads?",options:["A. E and G","B. B and G","C. C and D","D. D and E"],answer:"A"},
+  {id:"R2-9",pts:3,type:"mc",text:"Operations on an initially empty BST: Insert 50, 30, 70, 20, 40, 60, 80; Delete 50 (replaced by in-order successor); Insert 55. Which node is the in-order predecessor of 60?",options:["A. 30","B. 40","C. 55","D. Does not exist"],answer:"C"},
+  {id:"R2-10",pts:3,type:"mc",text:"Disjoint set array: {3, 3, 4, 7, 4, -3, -6, 6, 8, -2, 10}. Elements 1-11, root depth=0. After Union(Find(9),Find(11)) and Union(Find(11),Find(3)) with union-by-size and path compression, max depth?",options:["A. 1","B. 2","C. 3","D. 4"],answer:"B"},
+  {id:"R2-11",pts:3,type:"mc",text:"Which statement about hashing is <b>incorrect</b>?",options:["A. Quadratic probing: can definitely insert if table size 14, 7 cells occupied.","B. If insertion fails, rehashing needed, new size ~2x.","C. Double hashing Hash<sub>2</sub>(k)=k<sup>2</sup> becomes quadratic probing.","D. Expected probes for insertions = unsuccessful searches in linear probing."],answer:"D"},
+  {id:"R2-12",pts:3,type:"mc",text:"Insert {26,30,13,17,40,21,22,10} into hash table size 11, H(Key)=Key%11, linear probing. Expected probes for unsuccessful search?",options:["A. 28/11","B. 25/11","C. 27/11","D. 24/11"],answer:"A"},
+  {id:"R2-13",pts:3,type:"mc",text:"Dijkstra's algorithm with min-priority queue: total time for relaxation step?",options:["A. O(|E|)","B. O(|V|*|E|)","C. O(|V|*log|V|)","D. O(|E|*log|V|)"],answer:"D"},
+  {id:"R2-14",pts:3,type:"mc",text:"Max-flow: 12 units sent. Residual graph: s->A:2, s->B:2, A->s:9, A->B:4, B->A:5, C->A:9, B->D:3, D->B:3, C->t:4, D->t:3, t->C:9, t->D:4. Maximum flow?",options:["A. 12","B. 14","C. 16","D. 20"],answer:"C"},
+  {id:"R2-15",pts:3,type:"mc",text:"Weakly-connected directed graph: what condition ensures Eulerian Circuit?",options:["A. All vertices have equal in-degree and out-degree.","B. One vertex out-in=1, one in-out=1, rest equal.","C. Two vertices have odd total-degree, rest even.","D. All vertices have even total-degree."],answer:"A"},
+  {id:"R2-16",pts:3,type:"mc",text:"How many valid topological sorts? Graph: A->B, A->C, A->F, B->D, C->D, D->E, F->E",options:["A. 7","B. 8","C. 9","D. 10"],answer:"B"},
+  {id:"R2-17",pts:3,type:"mc",text:"Contract each SCC into one vertex. Resulting graph must be:",options:["A. A directed acyclic graph (DAG).","B. A tree.","C. Strongly connected.","D. A complete graph."],answer:"A"},
+  {id:"R2-18",pts:3,type:"mc",text:"Direct insertion sort: which list requires fewest comparisons?",options:["A. 67,13,20,55,40,27,6,31","B. 6,13,27,20,40,31,55,67","C. 13,20,6,27,31,67,55,40","D. 55,31,40,27,6,13,67,20"],answer:"C"},
+  {id:"R2-19",pts:3,type:"mc",text:"Min-heap {7,9,14,19,25,20,16,21}, insert 2. Result?",options:["A. {2,14,7,9,25,20,16,21,19}","B. {2,7,14,19,20,16,21,9,2}","C. {2,9,14,7,20,16,21,25,19}","D. {2,7,14,9,25,20,16,21,19}"],answer:"D"},
+  {id:"R2-20",pts:3,type:"mc",text:"Which is <b>not</b> possible after 2nd pass of quicksort?",options:["A. 3,7,11,9,13,17,19","B. 3,17,11,13,9,7,19","C. 7,3,11,9,17,13,19","D. 9,3,7,11,17,13,19"],answer:"C"}];
 
-// ===== 2024-2025 Fill+Code =====
 const exam2425_fill = [
   {
     id: "R5-1",
@@ -3222,111 +1260,81 @@ int main()
 ];
 
 
-// Normalize 2015-16 fill: blanks might be objects {position, answer} instead of strings
-if(typeof exam1516_fill !== 'undefined') {
-  exam1516_fill.forEach(q => {
-    if(q.blanks && q.blanks.length > 0 && typeof q.blanks[0] === 'object') {
-      q.blanks = q.blanks.map(b => b.answer || b.toString());
-    }
-  });
-}
-// Normalize 2015-16 func to code type
-if(typeof exam1516_func !== 'undefined') {
-  exam1516_func.forEach(q => { q.type='code'; });
-}
 
-// ============ MODULE DEFINITIONS ============
+// ============================================================
+// MODULE DEFINITIONS
+// ============================================================
 const modules = [
   {
     year: "2015-2016", subs: [
       {name: "判断题", questions: [...exam1516_tf]},
       {name: "单选题", questions: [...exam1516_mc]},
-      {name: "程序填空", questions: [...exam1516_fill]},
-      {name: "函数题", questions: [...exam1516_func]}
+      {name: "程序填空题", questions: [...exam1516_fill]},
+      {name: "编程题", questions: [...exam1516_code]}
     ]
   },
   {
     year: "2016-2017", subs: [
       {name: "判断题", questions: [...exam1617_tf]},
       {name: "单选题", questions: [...exam1617_mc]},
-      {name: "程序填空", questions: [...exam1617_fill]},
-      {name: "函数题", questions: [...exam1617_code]}
+      {name: "程序填空题", questions: [...exam1617_fill]},
+      {name: "编程题", questions: [...exam1617_code]}
     ]
   },
   {
     year: "2017-2018", subs: [
       {name: "判断题", questions: [...exam1718_tf]},
       {name: "单选题", questions: [...exam1718_mc]},
-      {name: "程序填空", questions: [...exam1718_fill]},
-      {name: "函数题", questions: [...exam1718_code]}
+      {name: "程序填空题", questions: [...exam1718_fill]},
+      {name: "编程题", questions: [...exam1718_code]}
     ]
   },
   {
     year: "2018-2019", subs: [
-      {name: "模拟-客观题", questions: [...mockExam]},
-      {name: "模拟-程序填空", questions: [...exam1819_mock_fill]},
-      {name: "模拟-函数题", questions: [...exam1819_mock_code]},
-      {name: "期末-客观题", questions: [...actualExam]},
-      {name: "期末-程序填空", questions: [...exam1819_actual_fill]},
-      {name: "期末-函数题", questions: [...exam1819_actual_code]}
+      {name: "判断题", questions: [...exam1819_tf]},
+      {name: "单选题", questions: [...exam1819_mc]},
+      {name: "程序填空题", questions: [...exam1819_fill]},
+      {name: "编程题", questions: [...exam1819_code]}
     ]
   },
   {
     year: "2020-2021", subs: [
-      {name: "甲卷-客观题", questions: [...exam2021_v1]},
-      {name: "甲卷-程序填空", questions: [...exam2021_v1_fill]},
-      {name: "甲卷-函数题", questions: [...exam2021_v1_code]},
-      {name: "乙卷-客观题", questions: [...exam2021_v2]},
-      {name: "乙卷-程序填空", questions: [...exam2021_v2_fill]},
-      {name: "乙卷-函数题", questions: [...exam2021_v2_code]}
+      {name: "判断题", questions: [...exam2021_tf]},
+      {name: "单选题", questions: [...exam2021_mc]},
+      {name: "程序填空题", questions: [...exam2021_fill]},
+      {name: "编程题", questions: [...exam2021_code]}
     ]
   },
   {
     year: "2022-2023", subs: [
       {name: "判断题", questions: [...exam2223_tf]},
       {name: "单选题", questions: [...exam2223_mc]},
-      {name: "程序填空/编程", questions: [...exam2223_prog]}
+      {name: "程序填空题", questions: [...exam2223_prog.filter(q=>q.type==="fill"||q.type==="code")]}
     ]
   },
   {
     year: "2023-2024", subs: [
       {name: "判断题", questions: exam2324.filter(q=>q.type==="tf")},
       {name: "单选题", questions: exam2324.filter(q=>q.type==="mc")},
-      {name: "程序填空", questions: [...exam2324_fill]},
-      {name: "函数题", questions: [...exam2324_code]}
+      {name: "程序填空题", questions: [...exam2324_fill]},
+      {name: "编程题", questions: [...exam2324_code]}
     ]
   },
   {
     year: "2024-2025", subs: [
       {name: "判断题", questions: [...exam2425_tf]},
       {name: "单选题", questions: [...exam2425_mc]},
-      {name: "程序填空", questions: [...exam2425_fill]},
+      {name: "程序填空题", questions: [...exam2425_fill]},
       {name: "编程题", questions: [...exam2425_code]}
     ]
   }
 ];
 
-
 let curYear = 0, curSub = 0;
-let userAnswers = {}, submitted = {}, codeRevealed = {};
-
-function escHtml(s){
-  if(!s) return '';
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-function formatText(text){
-  // Convert markdown-style code blocks to HTML
-  let t = escHtml(text);
-  t = t.replace(/```([\s\S]*?)```/g, '<pre class="code-block">$1</pre>');
-  t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
-  // Convert ___(N)___ or ___ to highlighted blanks
-  let blankIdx = 0;
-  t = t.replace(/___\(\d+\)___|___/g, function(m){
-    return '<span style="color:#4361ee;font-weight:700">___(' + (++blankIdx) + ')___</span>';
-  });
-  return t;
-}
+let userAnswers = {}, submitted = {};
+let fillInputs = {};
+let fillChecked = {};
+let codeRevealed = {};
 
 function init(){
   const yt = document.getElementById('yearTabs');
@@ -3360,7 +1368,7 @@ function renderSubs(){
   subs.forEach((s,i)=>{
     const t = document.createElement('div');
     t.className = 'sub-tab'+(i===curSub?' active':'');
-    t.textContent = s.name + ' (' + s.questions.length + ')';
+    t.textContent = s.name + ' (' + s.questions.length + '题)';
     t.onclick = ()=>{curSub=i; renderSubs(); renderQuestions(); updateScore();};
     st.appendChild(t);
   });
@@ -3376,102 +1384,140 @@ function renderQuestions(){
   document.getElementById('curModule').textContent = modules[curYear].year + ' - ' + modules[curYear].subs[curSub].name;
   document.getElementById('curTotal').textContent = qs.length;
   if(!qs.length){area.innerHTML='<p style="text-align:center;color:#999;padding:40px">暂无题目</p>';return;}
-  let h = '';
+  let html = '';
   qs.forEach((q,qi)=>{
     const key = curYear+'_'+curSub+'_'+qi;
     const isSubmitted = submitted[key];
     const userAns = userAnswers[key];
     let cardClass = 'question-card';
-    if(isSubmitted && q.type!=='code'){
+    if(isSubmitted && (q.type==='tf'||q.type==='mc')){
       cardClass += checkAnswer(q,userAns) ? ' correct' : ' wrong';
     }
-    h += '<div class="'+cardClass+'">';
-    h += '<div class="q-header"><span><span class="q-id">'+escHtml(q.id)+'</span>';
-    const typeNames = {tf:'判断题',mc:'单选题',fill:'程序填空',code:'编程/函数题'};
-    h += '<span class="q-type-badge">'+(typeNames[q.type]||'')+'</span></span></div>';
-    h += '<div class="q-text">'+formatText(q.text)+'</div>';
-
+    html += '<div class="'+cardClass+'">';
+    html += '<div class="q-header"><span class="q-id">'+q.id+'</span></div>';
+    
+    // Render question text (support pre/code blocks)
+    let qtext = q.text || '';
+    // Convert <pre> and <code> tags if present
+    if(qtext.indexOf('<pre>')>=0 || qtext.indexOf('<code')>=0){
+      html += '<div class="q-text">'+qtext+'</div>';
+    } else {
+      // Escape HTML but preserve newlines
+      qtext = qtext.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      html += '<div class="q-text">'+qtext.replace(/\n/g,'<br>')+'</div>';
+    }
+    
     if(q.type==='tf'){
-      h += '<div class="options">';
+      html += '<div class="options">';
       ['T','F'].forEach(v=>{
         let cls='opt';
         if(userAns===v)cls+=' selected';
         if(isSubmitted){if(v===q.answer)cls+=' correct-reveal';else if(userAns===v&&v!==q.answer)cls+=' wrong-reveal';}
-        h+='<label class="'+cls+'" onclick="selectOpt(\''+key+'\',\''+v+'\')">';
-        h+='<input type="radio" name="q_'+key+'" value="'+v+'" '+(userAns===v?'checked':'')+' '+(isSubmitted?'disabled':'')+'>';
-        h+='<span class="opt-label">'+v+'</span> '+(v==='T'?'True':'False')+'</label>';
+        html+='<label class="'+cls+'" onclick="selectOpt(\''+key+'\',\''+v+'\')">';
+        html+='<input type="radio" name="q_'+key+'" value="'+v+'" '+(userAns===v?'checked':'')+' '+(isSubmitted?'disabled':'')+'>';
+        html+='<span class="opt-label">'+v+'</span> '+(v==='T'?'True':'False')+'</label>';
       });
-      h += '</div>';
+      html += '</div>';
     } else if(q.type==='mc'){
-      h += '<div class="options">';
+      html += '<div class="options">';
       (q.options||[]).forEach((opt,oi)=>{
         const val = String.fromCharCode(65+oi);
         let cls='opt';
         if(userAns===val)cls+=' selected';
         if(isSubmitted){if(val===q.answer)cls+=' correct-reveal';else if(userAns===val&&val!==q.answer)cls+=' wrong-reveal';}
-        h+='<label class="'+cls+'" onclick="selectOpt(\''+key+'\',\''+val+'\')">';
-        h+='<input type="radio" name="q_'+key+'" value="'+val+'" '+(userAns===val?'checked':'')+' '+(isSubmitted?'disabled':'')+'>';
-        // Strip leading "A. " "B. " etc if present
-        let optText = opt;
-        if(/^[A-D][\.\、\s]/.test(optText)) optText = optText.substring(3);
-        h+='<span class="opt-label">'+val+'.</span> '+escHtml(optText)+'</label>';
+        html+='<label class="'+cls+'" onclick="selectOpt(\''+key+'\',\''+val+'\')">';
+        html+='<input type="radio" name="q_'+key+'" value="'+val+'" '+(userAns===val?'checked':'')+' '+(isSubmitted?'disabled':'')+'>';
+        // Remove "A. " prefix if present
+        let optText = opt.replace(/^[A-Z]\.\s*/,'');
+        optText = optText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        html+='<span class="opt-label">'+val+'.</span> '+optText+'</label>';
       });
-      h += '</div>';
+      html += '</div>';
     } else if(q.type==='fill'){
-      h += '<div class="fill-area">';
-      const numBlanks = (q.blanks && q.blanks.length) ? q.blanks.length : 1;
-      for(let bi=0; bi<numBlanks; bi++){
-        let inputCls = 'fill-input';
-        let inputVal = '';
-        if(userAns && typeof userAns === 'object' && userAns[bi] !== undefined){
-          inputVal = userAns[bi];
+      const checked = fillChecked[key];
+      const inputs = fillInputs[key]||[];
+      const validBlanks = (q.blanks||[]).filter(b=>b && b.toString().trim());
+      if(validBlanks.length>0){
+        html += '<div class="fill-answer">';
+        html += '<div class="blank-label">填空作答：</div>';
+        q.blanks.forEach((b,bi)=>{
+          const blankAns = b ? b.toString() : '';
+          const hasAns = blankAns.trim().length>0;
+          let cls='fill-input';
+          let reveal='';
+          if(checked && hasAns){
+            const userVal = inputs[bi]||'';
+            if(normalizeCode(userVal)===normalizeCode(blankAns)){
+              cls+=' correct';
+              reveal=' <span style="color:#059669;font-size:12px">✓ 正确</span>';
+            } else {
+              cls+=' wrong';
+              reveal=' <span style="color:#dc2626;font-size:12px">✗ 正确答案：'+blankAns.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>';
+            }
+          } else if(checked && !hasAns){
+            reveal=' <span style="color:#999;font-size:12px">（无参考答案）</span>';
+          }
+          const val = (inputs[bi]||'').replace(/"/g,'&quot;');
+          html += '<div style="margin:6px 0"><span class="blank-label">空'+(bi+1)+'：</span><input class="'+cls+'" type="text" value="'+val+'" placeholder="填写代码..." oninput="onFillInput(\''+key+'\','+bi+',this.value)"></div>';
+          html += reveal;
+        });
+        if(!checked){
+          html += '<button class="btn btn-primary" style="margin-top:8px;padding:6px 18px;font-size:13px" onclick="checkFill(\''+key+'\')">检查答案</button>';
+        } else {
+          const allCorrect = checkFillAnswer(q,key);
+          html += '<div class="result-badge '+(allCorrect?'correct':'wrong')+'" style="margin-top:8px">'+(allCorrect?'✓ 全部正确':'✗ 存在错误')+'</div>';
+          html += '<button class="btn btn-secondary" style="margin-top:8px;padding:6px 18px;font-size:13px" onclick="checkFill(\''+key+'\')">重新检查</button>';
         }
-        if(isSubmitted){
-          const correct = q.blanks && q.blanks[bi];
-          const ua = (inputVal||'').replace(/\s+/g,' ').trim().toLowerCase();
-          const ca = (correct||'').replace(/\s+/g,' ').trim().toLowerCase();
-          inputCls += (ua === ca) ? ' correct' : ' wrong';
+        html += '</div>';
+      } else if(q.answer && q.answer.trim()){
+        const val = (inputs[0]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        let cls='fill-input';
+        let reveal='';
+        if(checked){
+          if(normalizeCode(inputs[0]||'')===normalizeCode(q.answer)){
+            cls+=' correct';
+            reveal=' <span style="color:#059669;font-size:12px">✓ 正确</span>';
+          } else {
+            cls+=' wrong';
+            reveal=' <span style="color:#dc2626;font-size:12px">✗ 正确答案：'+q.answer.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>';
+          }
         }
-        h+='<div class="fill-blank"><label>('+ +(bi+1) +')</label>';
-        h+='<input class="'+inputCls+'" type="text" placeholder="填写答案..." ';
-        h+='value="'+escHtml(inputVal)+'" ';
-        h+='oninput="fillInput(\''+key+'\','+bi+',this.value)" ';
-        h+=(isSubmitted?'disabled':'')+'></div>';
-      }
-      if(isSubmitted){
-        h+='<div class="fill-ref">参考答案：'+escHtml(q.answer||'')+'</div>';
-      }
-      h += '</div>';
-    } else if(q.type==='code'){
-      if(isSubmitted || codeRevealed[key]){
-        h+='<button class="code-toggle" onclick="toggleCode(\''+key+'\')">'+(codeRevealed[key]?'收起参考代码':'查看参考代码')+'</button>';
-        if(codeRevealed[key]){
-          h+='<pre class="code-block">'+escHtml(q.answer||'暂无参考代码')+'</pre>';
+        html += '<div class="fill-answer">';
+        html += '<div class="blank-label">参考答案：</div>';
+        html += '<textarea class="'+cls+'" style="width:100%;min-height:60px;font-family:Cascadia Code,Consolas,monospace;font-size:13px;padding:8px 12px;border:2px solid #e5e7eb;border-radius:8px;resize:vertical" placeholder="填写代码..." oninput="onFillInput(\''+key+'\',0,this.value)">'+val+'</textarea>';
+        html += reveal;
+        if(!checked){
+          html += '<button class="btn btn-primary" style="margin-top:8px;padding:6px 18px;font-size:13px" onclick="checkFill(\''+key+'\')">检查答案</button>';
+        } else {
+          const ok = normalizeCode(inputs[0]||'')===normalizeCode(q.answer);
+          html += '<div class="result-badge '+(ok?'correct':'wrong')+'" style="margin-top:8px">'+(ok?'✓ 正确':'✗ 错误')+'</div>';
+          html += '<button class="btn btn-secondary" style="margin-top:8px;padding:6px 18px;font-size:13px" onclick="checkFill(\''+key+'\')">重新检查</button>';
         }
+        html += '</div>';
       } else {
-        h+='<button class="code-toggle" onclick="revealCode(\''+key+'\')">查看参考代码</button>';
+        html += '<div class="fill-answer"><div class="blank-label" style="color:#999">无参考答案</div></div>';
       }
-    }
-
-    if(isSubmitted && q.type!=='code' && q.type!=='fill'){
-      const ok = checkAnswer(q,userAns);
-      h+='<div class="result-badge '+(ok?'correct':'wrong')+'">'+(ok?'✓ 正确':'✗ 错误 (正确答案: '+escHtml(q.answer)+')')+'</div>';
-    }
-    if(isSubmitted && q.type==='fill'){
-      // Show overall result for fill
-      let allCorrect = true;
-      if(q.blanks){
-        for(let bi=0;bi<q.blanks.length;bi++){
-          const ua = ((userAns&&userAns[bi])||'').replace(/\s+/g,' ').trim().toLowerCase();
-          const ca = (q.blanks[bi]||'').replace(/\s+/g,' ').trim().toLowerCase();
-          if(ua!==ca) allCorrect=false;
+    } else if(q.type==='code'){
+      if(q.answer && q.answer.trim()){
+        const revealed = codeRevealed[key];
+        html += '<div style="margin-top:10px">';
+        html += '<button class="btn '+(revealed?'btn-secondary':'btn-primary')+'" style="padding:6px 18px;font-size:13px" onclick="toggleCode(\''+key+'\')">'+(revealed?'隐藏参考答案':'显示参考答案')+'</button>';
+        if(revealed){
+          html += '<div class="code-answer" style="margin-top:8px"><span class="label">参考代码：</span>'+ (q.answer||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') +'</div>';
         }
+        html += '</div>';
+      } else {
+        html += '<div class="fill-answer"><div class="blank-label" style="color:#999">无参考答案</div></div>';
       }
-      h+='<div class="result-badge '+(allCorrect?'correct':'wrong')+'">'+(allCorrect?'✓ 全部正确':'✗ 部分错误')+'</div>';
     }
-    h += '</div>';
+    
+    if(isSubmitted && (q.type==='tf'||q.type==='mc')){
+      const ok = checkAnswer(q,userAns);
+      html+='<div class="result-badge '+(ok?'correct':'wrong')+'">'+(ok?'✓ 正确':'✗ 错误')+'</div>';
+    }
+    html += '</div>';
   });
-  area.innerHTML = h;
+  area.innerHTML = html;
 }
 
 function selectOpt(key,val){
@@ -3480,75 +1526,110 @@ function selectOpt(key,val){
   renderQuestions(); updateScore();
 }
 
-function fillInput(key,idx,val){
-  if(submitted[key])return;
-  if(!userAnswers[key] || typeof userAnswers[key]==='string') userAnswers[key]=[];
-  userAnswers[key][idx]=val;
-  updateScore();
+function checkAnswer(q,ua){
+  if(!ua)return false;
+  if(q.type==='tf')return ua===q.answer;
+  if(q.type==='mc')return ua===q.answer;
+  return false;
 }
 
-function toggleCode(key){
-  codeRevealed[key] = !codeRevealed[key];
-  renderQuestions();
+function normalizeCode(s){
+  return s.replace(/\s/g,'').replace(/;+$/,'');
 }
 
-function revealCode(key){
-  codeRevealed[key] = true;
-  submitted[key] = true;
+function checkFillAnswer(q,key){
+  const inputs = fillInputs[key]||[];
+  if(q.blanks && q.blanks.length>0){
+    let hasValid = false;
+    for(let bi=0;bi<q.blanks.length;bi++){
+      const blankAns = q.blanks[bi] ? q.blanks[bi].toString() : '';
+      if(!blankAns.trim()) continue;
+      hasValid = true;
+      const userVal = inputs[bi]||'';
+      if(normalizeCode(userVal)!==normalizeCode(blankAns)) return false;
+    }
+    return hasValid;
+  } else if(q.answer && q.answer.trim()){
+    return normalizeCode(inputs[0]||'')===normalizeCode(q.answer);
+  }
+  return false;
+}
+
+function onFillInput(key,bi,val){
+  if(!fillInputs[key]) fillInputs[key]=[];
+  fillInputs[key][bi]=val;
+}
+
+function checkFill(key){
+  fillChecked[key]=true;
   renderQuestions(); updateScore();
 }
 
-function checkAnswer(q,ua){
-  if(!ua)return false;
-  if(q.type==='fill'){
-    if(!Array.isArray(ua)) return false;
-    if(!q.blanks) return false;
-    for(let i=0;i<q.blanks.length;i++){
-      const u=(ua[i]||'').replace(/\s+/g,' ').trim().toLowerCase();
-      const c=(q.blanks[i]||'').replace(/\s+/g,' ').trim().toLowerCase();
-      if(u!==c) return false;
-    }
-    return true;
-  }
-  return ua===q.answer;
+function toggleCode(key){
+  if(codeRevealed[key]) delete codeRevealed[key];
+  else codeRevealed[key]=true;
+  renderQuestions();
 }
 
 function submitAll(){
-  const qs=getCurQuestions();
-  qs.forEach((q,qi)=>{submitted[curYear+'_'+curSub+'_'+qi]=true;});
+  const qs = getCurQuestions();
+  qs.forEach((q,qi)=>{
+    const key = curYear+'_'+curSub+'_'+qi;
+    if(q.type==='tf'||q.type==='mc'){
+      submitted[key] = true;
+    }
+    if(q.type==='fill'){
+      fillChecked[key] = true;
+    }
+  });
   renderQuestions(); updateScore();
 }
 
 function resetCurrent(){
-  const qs=getCurQuestions();
+  const qs = getCurQuestions();
   qs.forEach((q,qi)=>{
-    const k=curYear+'_'+curSub+'_'+qi;
-    delete userAnswers[k]; delete submitted[k]; delete codeRevealed[k];
+    const key = curYear+'_'+curSub+'_'+qi;
+    delete userAnswers[key];
+    delete submitted[key];
+    delete fillInputs[key];
+    delete fillChecked[key];
+    delete codeRevealed[key];
   });
   renderQuestions(); updateScore();
 }
 
 function updateScore(){
-  let c=0,w=0,r=0;
-  const qs=getCurQuestions();
+  const qs = getCurQuestions();
+  let correct=0, wrong=0, remain=0;
   qs.forEach((q,qi)=>{
-    const k=curYear+'_'+curSub+'_'+qi;
-    if(submitted[k]){
-      if(q.type==='code'){ c++; } // code questions count as correct when revealed
-      else if(checkAnswer(q,userAnswers[k])) c++;
-      else w++;
-    } else r++;
+    const key = curYear+'_'+curSub+'_'+qi;
+    if(q.type==='tf'||q.type==='mc'){
+      if(submitted[key]){
+        if(checkAnswer(q,userAnswers[key]))correct++;
+        else wrong++;
+      } else {
+        remain++;
+      }
+    } else if(q.type==='fill'){
+      const hasAns = (q.blanks&&q.blanks.some(b=>b&&b.toString().trim())) || (q.answer&&q.answer.trim());
+      if(!hasAns) return;
+      if(fillChecked[key]){
+        if(checkFillAnswer(q,key))correct++;
+        else wrong++;
+      } else {
+        remain++;
+      }
+    }
   });
-  document.getElementById('scoreCorrect').textContent=c;
-  document.getElementById('scoreWrong').textContent=w;
-  document.getElementById('scoreRemain').textContent=r;
-  const tot=c+w+r;
-  document.getElementById('progressFill').style.width=(tot>0?((c+w)/tot*100):0)+'%';
+  document.getElementById('scoreCorrect').textContent = correct;
+  document.getElementById('scoreWrong').textContent = wrong;
+  document.getElementById('scoreRemain').textContent = remain;
+  const total = correct+wrong+remain;
+  const pct = total>0 ? Math.round((correct+wrong)/total*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
 }
 
 init();
-
-
 </script>
 </body>
 </html>
